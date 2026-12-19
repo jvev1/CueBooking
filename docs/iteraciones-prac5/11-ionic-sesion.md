@@ -72,43 +72,67 @@ Crear el proyecto de la app móvil con Ionic para Vue, conectarlo al backend de 
 
 | Caso | Resultado esperado | Resultado |
 |---|---|---|
-| Validar login con email y contraseña vacíos | Error en los dos campos | Pendiente |
-| Validar login con email mal escrito | Error en el email | Pendiente |
-| Validar login con contraseña "123" | Error en la contraseña | Pendiente |
-| Validar login con datos correctos | Sin errores | Pendiente |
-| Login correcto en el store | Guarda el usuario y su perfil | Pendiente |
-| Login incorrecto en el store | Error y no hay sesión | Pendiente |
-| Falla el perfil tras un login correcto | Se cierra la sesión, error y no hay sesión | Pendiente |
-| Cargar la sesión al recargar con sesión guardada | Recupera el usuario y su perfil | Pendiente |
-| Cargar la sesión sin sesión guardada | No hay sesión | Pendiente |
-| Falla el perfil al recargar con sesión guardada | Se cierra la sesión, error y no hay sesión | Pendiente |
-| Logout en el store | No queda usuario ni perfil | Pendiente |
-| Enviar el login vacío | Errores en los campos y no se llama al backend | Pendiente |
-| Enviar el login dos veces seguidas | Solo se llama una vez al backend mientras se envía | Pendiente |
-| Enviar el login con contraseña mal | Mensaje "Email o contraseña incorrectos", conserva el email y borra la contraseña | Pendiente |
-| Enviar el login sin conexión con el servidor | Mensaje "No se ha podido conectar con el servidor" y conserva email y contraseña | Pendiente |
-| Escribir un valor válido en un campo con error | El error de ese campo desaparece | Pendiente |
-| Escribir en un campo antes del primer envío | No muestra errores | Pendiente |
-| Enviar el login correcto | Va a /eventos | Pendiente |
-| Ir a /eventos sin sesión | Redirige a /login | Pendiente |
-| Ir a /login sin sesión | Se muestra el login | Pendiente |
-| Ir a /login con sesión | Redirige a /eventos | Pendiente |
-| Ir a / con sesión | Redirige a /eventos | Pendiente |
-| Ir a / sin sesión | Redirige a /login | Pendiente |
-| Ir a una ruta que no existe | Redirige a / | Pendiente |
-| Abrir la app sin sesión (navegador) | Se ve el login, sin cabecera ni botón atrás | Pendiente |
-| Tipo de campo del email (navegador) | El campo es de tipo email, sin mayúscula inicial ni autocorrección | Pendiente |
-| Pulsar el ojo de la contraseña (navegador) | Se muestra y se oculta | Pendiente |
-| Pulsar Intro en el email y después en la contraseña (navegador) | El foco pasa a la contraseña y después se envía | Pendiente |
-| Enviar con la red lenta (navegador) | Botón cargando y desactivado hasta que responde | Pendiente |
-| Login con el organizador de prueba (navegador) | Va a /eventos y se ve su nombre y "Organizador" | Pendiente |
-| Login con el DJ de prueba (navegador) | Va a /eventos y se ve su nombre y "DJ" | Pendiente |
-| Atrás del navegador tras el login | No vuelve al login | Pendiente |
-| Recargar /eventos con sesión | Sigue en /eventos con el nombre y el rol, sin ver el login | Pendiente |
-| Escribir /login con sesión (navegador) | Redirige a /eventos | Pendiente |
-| Pulsar cerrar sesión | Va al login sin pedir confirmación | Pendiente |
-| Atrás del navegador tras el logout | No vuelve a /eventos | Pendiente |
-| Escribir /eventos tras el logout | Redirige a /login | Pendiente |
-| Cerrar sesión sin conexión | Toast con el error y sigue en /eventos con la sesión | Pendiente |
-| Login con un usuario sin perfil | Toast con el error, no hay sesión y sigue en el login | Pendiente |
-| Atrás del sistema en el listado (Android) | Sale de la app y no lleva al login | Pendiente |
+| Validar login con email y contraseña vacíos | Error en los dos campos | OK |
+| Validar login con email mal escrito | Error en el email | OK |
+| Validar login con contraseña "123" | Error en la contraseña | OK |
+| Validar login con datos correctos | Sin errores | OK |
+| Login correcto en el store | Guarda el usuario y su perfil | OK |
+| Login incorrecto en el store | Error y no hay sesión | OK |
+| Falla el perfil tras un login correcto | Se cierra la sesión, error y no hay sesión | OK |
+| Cargar la sesión al recargar con sesión guardada | Recupera el usuario y su perfil | OK |
+| Cargar la sesión sin sesión guardada | No hay sesión | OK |
+| Falla el perfil al recargar con sesión guardada | Se cierra la sesión, error y no hay sesión | OK |
+| Logout en el store | No queda usuario ni perfil | OK |
+| Enviar el login vacío | Errores en los campos y no se llama al backend | OK |
+| Enviar el login dos veces seguidas | Solo se llama una vez al backend mientras se envía | OK |
+| Enviar el login con contraseña mal | Mensaje "Email o contraseña incorrectos", conserva el email y borra la contraseña | OK |
+| Enviar el login sin conexión con el servidor | Mensaje "No se ha podido conectar con el servidor" y conserva email y contraseña | OK |
+| Escribir un valor válido en un campo con error | El error de ese campo desaparece | OK |
+| Escribir en un campo antes del primer envío | No muestra errores | OK |
+| Enviar el login correcto (formulario) | Devuelve ok, sin errores, y llama a login con los datos escritos | OK |
+| Escribir un valor todavía inválido en un campo con error | El error del campo se mantiene | OK |
+| Guardar y tomar el error inicial | Se devuelve una vez y después queda vacío | OK |
+| Ir a /eventos sin sesión | Redirige a /login | OK |
+| Ir a /login sin sesión | Se muestra el login | OK |
+| Ir a /login con sesión | Redirige a /eventos | OK |
+| Ir a / con sesión | Redirige a /eventos | OK |
+| Ir a / sin sesión | Redirige a /login | OK |
+| Ir a una ruta que no existe | Redirige a / y de ahí a /eventos con sesión o a /login sin ella | OK |
+| Abrir la app sin sesión (navegador) | Se ve el login, sin cabecera ni botón atrás | OK |
+| Tipo de campo del email (navegador) | El campo es de tipo email, sin mayúscula inicial ni autocorrección | OK |
+| Pulsar el ojo de la contraseña (navegador) | Se muestra y se oculta | OK |
+| Pulsar Intro en el email y después en la contraseña (navegador) | El foco pasa a la contraseña y después se envía | OK |
+| Enviar sin conexión con el servidor (navegador) | Toast "No se ha podido conectar con el servidor" y se conservan los dos campos | OK |
+| Enviar con la red lenta (navegador, con las peticiones retrasadas 4 s desde la consola) | Botón cargando y desactivado hasta que responde | OK |
+| Login con la contraseña mal (navegador) | Toast "Email o contraseña incorrectos", sigue en el login con el email escrito y la contraseña vacía | OK |
+| Login con el organizador de prueba (navegador) | Va a /eventos y se ve su nombre y "Organizador" | OK |
+| Login con el DJ de prueba (navegador) | Va a /eventos y se ve su nombre y "DJ" | OK |
+| Atrás del navegador tras el login | No vuelve al login | OK |
+| Recargar /eventos con sesión | Sigue en /eventos con el nombre y el rol, sin ver el login | OK |
+| Escribir /login con sesión (navegador) | Redirige a /eventos | OK |
+| Pulsar cerrar sesión | Va al login sin pedir confirmación | OK |
+| Atrás del navegador tras el logout | No vuelve a /eventos | OK |
+| Escribir /eventos tras el logout | Redirige a /login | OK |
+| Cerrar sesión sin conexión (navegador, con `fetch` roto desde la consola) | Toast con el error y sigue en /eventos con la sesión | OK |
+
+## AI_LOG
+
+### Herramienta usada
+
+- Herramienta: Claude Code
+- Modelo: Claude Opus 5.5
+- Tipo: modelo en la nube
+
+### Uso realizado
+- ayuda con el documento de la iteración (PLAN y TEST_PLAN)
+- ayuda con el código
+
+### Prompt importante 1
+
+
+### Decisión del estudiante:
+
+
+## COMMITS RELACIONADOS
+
+
