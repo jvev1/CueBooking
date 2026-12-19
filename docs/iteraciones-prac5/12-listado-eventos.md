@@ -72,3 +72,50 @@ Cambiar la pantalla provisional de eventos por un listado pensado para móvil: l
    - router.spec.js: los casos de /eventos/:id con y sin sesión
 8. Probar a mano en el navegador con el backend real y los 25 eventos de ejemplo: scroll hasta el final, pull to refresh, volver desde el detalle, y los fallos simulados (peticiones de eventos interceptadas desde la consola), como en la iteración 11.
 9. Actualizar ARCHITECTURE.md (ruta nueva, store `eventos`, cómo se mantiene el listado al volver y los estados), el README (script de datos de ejemplo) y la tabla de reutilización.
+
+## TEST_PLAN
+
+| Caso | Resultado esperado | Resultado |
+|---|---|---|
+| Formatear una fecha | dd/mm/aaaa hh:mm | Pendiente |
+| Nombre de cada estado | Abierto, Cerrado y Completado | Pendiente |
+| Color de cada estado | Abierto en verde, Cerrado en amarillo y Completado en gris | Pendiente |
+| Carga inicial con eventos | Guarda los 10 primeros y el total, y no hay error | Pendiente |
+| Carga inicial sin eventos | La lista queda vacía y no hay error | Pendiente |
+| Falla la carga inicial | Error "No se han podido cargar los eventos" y la lista vacía | Pendiente |
+| Reintentar tras el error de la carga inicial | Vuelve a pedir la página 1 y quita el error | Pendiente |
+| Mientras se hace la carga inicial | `cargando` es verdadero hasta que responde | Pendiente |
+| Cargar más | Pide la página siguiente y añade los eventos al final | Pendiente |
+| Cargar más con un evento repetido | El evento que ya estaba no se añade otra vez | Pendiente |
+| Cargar más cuando ya están todos | No pide nada y `hayMas` es falso | Pendiente |
+| Cargar más mientras ya se está cargando | No hace una segunda petición | Pendiente |
+| Falla la carga de una página adicional | Mantiene los eventos cargados y activa `errorMas` | Pendiente |
+| Reintentar tras fallar una página adicional | Vuelve a pedir esa misma página, quita `errorMas` y añade los eventos | Pendiente |
+| Actualizar | Pide la página 1 y sustituye la lista | Pendiente |
+| Actualizar y después cargar más | Pide la página 2 y sigue desde ahí | Pendiente |
+| Falla la actualización con eventos en la lista | Los mantiene y devuelve `false` | Pendiente |
+| Falla la actualización sin eventos | Error "No se han podido cargar los eventos" | Pendiente |
+| Actualizar desde el listado vacío | Pasa a mostrar los eventos | Pendiente |
+| Actualizar mientras se carga una página adicional | Se descarta el resultado de la carga adicional y la lista queda con la página 1 | Pendiente |
+| Respuestas desordenadas | Solo se guarda la de la última petición | Pendiente |
+| Ir a /eventos/:id sin sesión | Redirige a /login | Pendiente |
+| Ir a /eventos/:id con sesión | Se muestra el detalle | Pendiente |
+| Entrar en /eventos con eventos (navegador) | Indicador de carga y después 10 eventos con título, fecha, ciudad, género y estado | Pendiente |
+| Orden del listado (navegador) | De la fecha más próxima a la más lejana | Pendiente |
+| Evento sin género (navegador) | No muestra el género | Pendiente |
+| Bajar hasta el final de la lista (navegador) | Se cargan los 10 siguientes, sale el indicador de carga y no se mueve lo que se ve | Pendiente |
+| Bajar hasta el final del todo (navegador) | Carga las páginas que faltan y sale "No hay más eventos" | Pendiente |
+| Llegar al final sin más eventos (navegador) | No se piden más eventos | Pendiente |
+| Fallo al cargar una página adicional (navegador, con la petición interceptada desde la consola) | Se mantienen los eventos y sale "No se han podido cargar más eventos" con "Reintentar" | Pendiente |
+| Pulsar "Reintentar" con la red recuperada (navegador) | Se cargan los eventos que faltan y desaparece el mensaje | Pendiente |
+| Tirar de la lista hacia abajo (navegador) | Indicador de actualización y, al terminar, los 10 primeros eventos | Pendiente |
+| Actualizar estando al final de la lista (navegador) | La lista vuelve a los 10 primeros y se puede cargar más otra vez | Pendiente |
+| Fallo al actualizar con eventos en pantalla (navegador, con la petición interceptada) | Se mantienen y sale el toast "No se ha podido actualizar el listado" | Pendiente |
+| Fallo en la carga inicial (navegador, con la petición interceptada) | "No se han podido cargar los eventos" con "Reintentar", distinto del listado vacío | Pendiente |
+| Pulsar "Reintentar" en la carga inicial con la red recuperada (navegador) | Se muestran los eventos | Pendiente |
+| Listado sin eventos (navegador, con la petición interceptada para que no devuelva ninguno) | "Todavía no hay eventos publicados" | Pendiente |
+| Tocar un evento (navegador) | Abre /eventos/:id con el botón atrás en la cabecera | Pendiente |
+| Volver desde el detalle (navegador) | El listado conserva las páginas cargadas y la posición, sin cargar de nuevo | Pendiente |
+| Cerrar sesión y entrar con otro usuario (navegador) | El listado se carga otra vez desde la primera página | Pendiente |
+| Ver el listado como organizador y como DJ (navegador) | Los dos ven los mismos eventos | Pendiente |
+| Comprobar la sesión tras la iteración 11 (navegador) | Siguen funcionando el login, el logout y las redirecciones | Pendiente |
