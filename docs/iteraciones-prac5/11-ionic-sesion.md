@@ -146,5 +146,12 @@ Lee la SPEC de la iteración 11 (docs/iteraciones-prac5/11-ionic-sesion.md, lín
 - Probando el cierre de sesión con la red caída, el toast mostraba "Failed to fetch", el mensaje del navegador en inglés, que no se entiende. En EventosPage.vue lo cambié por un mensaje fijo, "No se ha podido cerrar la sesión".
 
 ## COMMITS RELACIONADOS
-
-
+e64d6e3394cfe8f5cac9e75d44b7416e63d4deda - spec it11
+e28b320c69c5b3a009017208c3c835b983318f3d - plan it11
+ba114ba344b97f187dd3d1accc860a7b6cf1a626 - test plan
+036dc7d5124eb6235d0bff493ef8b18f39ff16e5 - proyecto ionic y sesion
+d43a782378f3fe22384dbaaf3ef68d5e67c79abf - alias del backend y store de sesion
+feaf09f4df0644b57a4e33f42d02729a3c039e54 - router y guardas de sesion
+c7c321c1a29dcf434eaf227e73ad3a91cb4a535d - login y pantalla de eventos
+63f794619e9f859baed5d85756eb1a8d89f9cd37 - tests y documentacion it11
+fe08b598948eb28b511c5b09900073966549ff40 - tiempo maximo al cargar la sesion y readme it11
