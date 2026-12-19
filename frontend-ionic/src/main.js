@@ -1,8 +1,11 @@
 import { IonicVue } from '@ionic/vue';
+import { createPinia } from 'pinia';
 import { createApp } from 'vue';
 
 import App from './App.vue';
 import router from './router';
+import { useSesionStore } from './stores/sesion.js';
+import { guardarErrorInicial } from './utils/errorInicial.js';
 
 /* Core CSS required for Ionic components to work properly */
 import '@ionic/vue/css/core.css';
@@ -34,8 +37,17 @@ import '@ionic/vue/css/palettes/dark.system.css';
 /* Theme variables */
 import './theme/variables.css';
 
-const app = createApp(App).use(IonicVue).use(router);
+const app = createApp(App).use(createPinia()).use(IonicVue);
 
-router.isReady().then(() => {
-  app.mount('#app');
-});
+// Se recupera la sesión antes de instalar el router: la guarda de la primera navegación
+// necesita saber si hay sesión, y así no se ve el login un instante al abrir la app con sesión.
+// Si falla (por ejemplo, el perfil), se queda sin sesión y el login muestra el error.
+try {
+  await useSesionStore().cargarSesion();
+} catch (error) {
+  guardarErrorInicial(error.message);
+}
+
+app.use(router);
+await router.isReady();
+app.mount('#app');
