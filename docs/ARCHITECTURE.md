@@ -61,6 +61,27 @@
 - FormularioEvento: formulario común a crear y editar, con la validación y los errores por campo. Emite "guardar" con los datos; el campo de estado solo sale al editar.
 - NuevoEventoView y EditarEventoView: usan FormularioEvento, llaman al store y muestran el error del backend si falla
 
+## Frontend móvil (Ionic)
+
+- App con aspecto de app móvil en la carpeta /frontend-ionic: Ionic para Vue (plantilla blank, en JavaScript) con Vite, creada con el CLI de Ionic. Es un proyecto nuevo y distinto de frontend-vue. Las iteraciones están en docs/iteraciones-prac5.
+- Router de Ionic (`@ionic/vue-router`, con `ion-router-outlet`), Pinia para el estado compartido, y tests con Vitest y Vue Test Utils con los servicios sustituidos por mocks.
+- Acceso al backend: igual que en Vue, con el alias `@backend` de vite.config.js (`server.fs.allow` y `resolve.dedupe`) y el src/supabaseClient.js compartido, que lee VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY de frontend-ionic/.env. Los componentes nunca usan Supabase directamente.
+
+### Pantallas y navegación (iteración 11)
+
+- /login → LoginPage. Solo sin sesión (con sesión redirige a /eventos). Sin cabecera ni botón atrás.
+- /eventos → EventosPage. Privada (`meta.privada`): sin sesión redirige a /login. De momento es una pantalla mínima con el nombre y el rol del usuario y el botón de cerrar sesión.
+- / redirige a /eventos, y cualquier ruta que no existe redirige a /.
+- La guarda `guardaSesion` (router/index.js) lee el store `sesion`. Al hacer login y logout se navega con `useIonRouter().navigate(ruta, 'root', 'replace')`: Ionic conserva en memoria la pila de pantallas, y si no se reemplazaran, el botón atrás volvería al login con la sesión iniciada o al listado después de cerrarla.
+- main.js carga la sesión antes de instalar el router (la guarda de la primera navegación necesita saberlo) con un tiempo máximo de 8 segundos (utils/cargarSesion.js). Si falla o se agota, el error se guarda en utils/errorInicial.js y LoginPage lo muestra en un toast.
+
+### Componentes y utilidades
+
+- LoginPage: `ion-input` de email (teclado de email) y de contraseña (con el botón para mostrarla), errores debajo de cada campo y botón con indicador de carga. Intro pasa del email a la contraseña y envía desde la contraseña.
+- composables/useFormularioLogin.js: estado del formulario (campos, errores, enviando) y la lógica de validar y enviar, sin etiquetas de Ionic para poder probarla sola. Usa `validarLogin` del backend y revalida un campo al escribir solo si ya tenía un error.
+- utils/avisos.js: toast de error común (abajo, rojo).
+
+
 ## Frontend parcial en React
 
 - Proyecto aparte en /frontend-react (React con Vite), con listado paginado y borrado de eventos, y login y logout.
@@ -127,6 +148,11 @@ Un DJ solo puede enviar una propuesta a cada evento. Si se borra el evento, se b
 - tests: pruebas automatizadas con Vitest
 - scripts/crear-usuarios-prueba.js: crea los usuarios de prueba fijos
 - frontend-react: frontend parcial en React (listado y borrado)
+- frontend-ionic: app móvil con Ionic para Vue
+  - src/pages: pantallas (con `ion-page`)
+  - src/composables, src/utils y src/stores: lógica de los formularios, utilidades y stores de Pinia
+  - src/router: rutas y guarda de sesión
+  - tests/unit: tests del frontend (con mocks)
 - frontend-vue: frontend en Vue
   - src/utils: funciones de formato y de los filtros de búsqueda
   - src/stores: stores de Pinia

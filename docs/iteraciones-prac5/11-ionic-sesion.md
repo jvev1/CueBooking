@@ -26,6 +26,7 @@ Crear el proyecto de la app móvil con Ionic para Vue, conectarlo al backend de 
 - Si no se puede conectar con el servidor, sale un toast con "No se ha podido conectar con el servidor" y se conservan los dos campos para poder reintentar.
 - Si el login es correcto, se va al listado de eventos. El login se reemplaza en la pila de navegación, de modo que el botón atrás (del navegador o del sistema) no vuelve al login.
 - Al abrir la app con una sesión guardada, se va directamente al listado sin que se vea el login. Al recargar la página, la sesión se mantiene.
+- Si al abrir la app no se puede recuperar la sesión guardada en 8 segundos (por ejemplo, sin conexión con una sesión caducada), se muestra el login con un toast "No se ha podido conectar con el servidor", en vez de dejar la pantalla en blanco. La sesión guardada no se borra: se recupera la siguiente vez que se abra la app con conexión.
 - Si se intenta abrir una pantalla privada sin sesión, por ejemplo escribiendo /eventos en el navegador, se redirige al login.
 - Si un usuario con la sesión iniciada entra en el login, se le lleva al listado.
 - La ruta / lleva al listado con sesión y al login sin ella. Una ruta que no existe lleva a /.
@@ -33,7 +34,7 @@ Crear el proyecto de la app móvil con Ionic para Vue, conectarlo al backend de 
 - Al pulsar el icono de cerrar sesión:
   - se cierra la sesión y se va al login reemplazando la pila, de modo que el botón atrás no vuelve al listado
   - después, escribir /eventos en el navegador redirige al login
-  - si falla el cierre de sesión, sale un toast con el error y la sesión se mantiene
+  - si falla el cierre de sesión, sale un toast con "No se ha podido cerrar la sesión" y la sesión se mantiene
   - no pide confirmación, porque se puede volver a entrar sin perder datos
 - En el listado, el botón atrás no lleva nunca al login.
 - Si tras un login correcto falla la carga del perfil, o si al abrir la app con sesión guardada falla, se cierra la sesión, sale el error en un toast y se queda en el login.
@@ -59,7 +60,7 @@ Crear el proyecto de la app móvil con Ionic para Vue, conectarlo al backend de 
    - `/login` (LoginPage) y `/eventos` (EventosPage), en src/pages
    - ruta `/:pathMatch(.*)*` que redirige a `/`
    - un `beforeEach` que lee el store: si la ruta es privada (`meta.privada`) y no hay sesión va a `/login`; si va a `/login` con sesión va a `/eventos`
-5. main.js: crear la app con Pinia y el router, y esperar a `cargarSesion` antes de montar (con `try/catch`: si falla, se cierra la sesión y se guarda el mensaje para mostrarlo en un toast en el login). Con `router.isReady()` antes de montar, para que no se vea el login un instante.
+5. main.js: crear la app con Pinia y el router, y esperar a `cargarSesionConLimite` (utils/cargarSesion.js: `cargarSesion` con un tiempo máximo de 8 segundos, tras el cual lanza el error de conexión) antes de montar (con `try/catch`: si falla, se cierra la sesión y se guarda el mensaje para mostrarlo en un toast en el login). Con `router.isReady()` antes de montar, para que no se vea el login un instante.
 6. Validación: se usa `validarLogin` del backend. Para el comportamiento "al escribir" se crea el composable `composables/useFormularioLogin.js` con el estado (email, contraseña, errores, enviando) y las funciones `validar` y `enviar`, sin etiquetas de Ionic, para poder probarlo sin montar componentes.
 7. Pantallas:
    - `LoginPage.vue`: título, `ion-input` de email (`type="email"`, `inputmode="email"`, `autocapitalize="off"`, `autocomplete="email"`, `enterkeyhint="next"`) y de contraseña (`type="password"` con `ion-input-password-toggle`, `enterkeyhint="go"`), con `error-text` debajo de cada campo y `ion-button` con `ion-spinner` y desactivado mientras se envía. Intro en el email pasa el foco a la contraseña; en la contraseña envía. Si el login es correcto, `useIonRouter().navigate('/eventos', 'root', 'replace')`. Los errores del servidor salen con `toastController` (color danger, abajo) y se borra la contraseña salvo en el error de conexión.
@@ -98,6 +99,10 @@ Crear el proyecto de la app móvil con Ionic para Vue, conectarlo al backend de 
 | Ir a / con sesión | Redirige a /eventos | OK |
 | Ir a / sin sesión | Redirige a /login | OK |
 | Ir a una ruta que no existe | Redirige a / y de ahí a /eventos con sesión o a /login sin ella | OK |
+| Recuperar la sesión a tiempo | Termina sin error y sin dejar el temporizador pendiente | OK |
+| Falla la carga de la sesión antes del límite | Relanza su error | OK |
+| La carga de la sesión no responde en 8 segundos | Lanza "No se ha podido conectar con el servidor" | OK |
+| La carga de la sesión no responde antes de los 8 segundos | Sigue esperando | OK |
 | Abrir la app sin sesión (navegador) | Se ve el login, sin cabecera ni botón atrás | OK |
 | Tipo de campo del email (navegador) | El campo es de tipo email, sin mayúscula inicial ni autocorrección | OK |
 | Pulsar el ojo de la contraseña (navegador) | Se muestra y se oculta | OK |
@@ -113,7 +118,10 @@ Crear el proyecto de la app móvil con Ionic para Vue, conectarlo al backend de 
 | Pulsar cerrar sesión | Va al login sin pedir confirmación | OK |
 | Atrás del navegador tras el logout | No vuelve a /eventos | OK |
 | Escribir /eventos tras el logout | Redirige a /login | OK |
-| Cerrar sesión sin conexión (navegador, con `fetch` roto desde la consola) | Toast con el error y sigue en /eventos con la sesión | OK |
+| Cerrar sesión sin conexión (navegador, con `fetch` roto desde la consola) | Toast "No se ha podido cerrar la sesión" y sigue en /eventos con la sesión | OK |
+| Login con un usuario sin perfil (navegador, con la petición del perfil interceptada para que no devuelva datos) | Toast "Perfil no encontrado", no hay sesión y sigue en el login | OK |
+| Abrir la app con una sesión caducada y sin conexión con el servidor (navegador, con la sesión guardada caducada y la URL de Supabase apuntando a un dominio que no existe) | Tras unos 8 segundos se muestra el login con el toast "No se ha podido conectar con el servidor" y la sesión guardada se conserva | OK |
+| Abrir la app con esa misma sesión caducada cuando ya hay conexión | Recupera la sesión y va a /eventos | OK |
 
 ## AI_LOG
 
@@ -128,10 +136,14 @@ Crear el proyecto de la app móvil con Ionic para Vue, conectarlo al backend de 
 - ayuda con el código
 
 ### Prompt importante 1
-
+Lee la SPEC de la iteración 11 (docs/iteraciones-prac5/11-ionic-sesion.md, líneas 3 a 50) y redacta un plan de implementación paso a paso. No escribas código todavía: solo el plan.
 
 ### Decisión del estudiante:
+- Acepté el plan que propuso la IA, porque cubre todos los requisitos de la SPEC.
 
+### Correcciones manuales
+- Al abrir la app con una sesión caducada guardada en el navegador y sin conexión con Supabase, la pantalla se quedaba en blanco: Supabase intentaba renovar el token sin parar y main.js esperaba a cargarSesion para montar la app. Añadí un tiempo máximo de 8 segundos (utils/cargarSesion.js): pasado ese tiempo se lanza el error de conexión y se muestra el login con un toast.
+- Probando el cierre de sesión con la red caída, el toast mostraba "Failed to fetch", el mensaje del navegador en inglés, que no se entiende. En EventosPage.vue lo cambié por un mensaje fijo, "No se ha podido cerrar la sesión".
 
 ## COMMITS RELACIONADOS
 

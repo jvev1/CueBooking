@@ -5,6 +5,7 @@ Aplicación para que organizadores de eventos publiquen fechas y necesidades mus
 - **Backend**: **Supabase** (PostgreSQL + Auth), expuesto mediante una **capa de servicios en JavaScript** (`src/services/`), de forma que el cliente no necesita conocer la API de Supabase.
 - **Frontend**: **Vue 3** con Pinia, Vue Router y PrimeVue, en `frontend-vue/`.
 - **Frontend parcial en React** (requerimiento adicional): listado y borrado de eventos, en `frontend-react/`.
+- **App móvil** con **Ionic para Vue** (práctica 5), en `frontend-ionic/`.
 
 ## Estructura
 
@@ -15,6 +16,7 @@ docs/                  Documentación del proceso (SDD)
   AI_SUMMARY.md        Resumen del uso de IA
   iterations/          Iteraciones del backend (práctica 1)
   iteraciones-prac4/   Iteraciones del frontend (práctica 4)
+  iteraciones-prac5/   Iteraciones de la app móvil (práctica 5)
 supabase/migrations/   SQL de tablas y políticas RLS
 src/
   supabaseClient.js    Cliente de Supabase
@@ -23,6 +25,7 @@ scripts/               Scripts auxiliares (usuarios de prueba)
 tests/                 Pruebas automatizadas del backend (Vitest)
 frontend-vue/          Frontend en Vue
 frontend-react/        Frontend parcial en React (listado y borrado de eventos)
+frontend-ionic/        App móvil con Ionic para Vue
 ```
 
 ## Backend
@@ -84,6 +87,31 @@ Si ya existen, el script solo comprueba que se puede iniciar sesión con ellos.
 
 El frontend usa la capa de servicios de `src/services` (alias `@backend`), así que necesita la carpeta `src` de la raíz, pero no su `node_modules`.
 
+## App móvil (Ionic)
+
+1. Instalar dependencias:
+   ```bash
+   cd frontend-ionic
+   npm install
+   ```
+2. Copiar `frontend-ionic/.env.example` a `frontend-ionic/.env` con los mismos datos de Supabase que el backend:
+   ```
+   VITE_SUPABASE_URL=https://<id-proyecto>.supabase.co
+   VITE_SUPABASE_ANON_KEY=<anon key>
+   ```
+3. Arrancar en modo desarrollo (por defecto en http://localhost:5173). Para abrirla desde un móvil en la misma wifi, añadir `--host` y usar la dirección de red que muestra Vite:
+   ```bash
+   npm run dev
+   npm run dev -- --host
+   ```
+4. Ejecutar las pruebas (no necesitan el backend):
+   ```bash
+   npm run test:unit
+   ```
+5. Iniciar sesión con los usuarios de prueba de la sección anterior.
+
+Como en el frontend de Vue, usa la capa de servicios de `src` (alias `@backend`), así que necesita la carpeta `src` de la raíz, pero no su `node_modules`.
+
 ## Frontend parcial en React
 
 Listado y borrado de eventos con React, usando la misma capa de servicios (`src/services`). Las instrucciones y las diferencias con Vue están en [frontend-react/README.md](frontend-react/README.md). Se instala y se prueba igual que el de Vue (`npm install`, `.env` a partir de `.env.example`, `npm run dev` y `npm test`, dentro de `frontend-react`).
@@ -92,6 +120,7 @@ Listado y borrado de eventos con React, usando la misma capa de servicios (`src/
 
 - Iteraciones del backend (práctica 1): `docs/iterations/` (01 a 04).
 - Iteraciones del frontend (práctica 4): `docs/iteraciones-prac4/` (05 a 10). Cada una tiene SPEC, PLAN, TEST_PLAN, AI_LOG y COMMITS RELACIONADOS.
+- Iteraciones de la app móvil (práctica 5): `docs/iteraciones-prac5/` (11 en adelante), con las mismas secciones.
 
 | Iteración | Contenido |
 |---|---|

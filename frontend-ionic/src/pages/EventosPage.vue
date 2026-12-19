@@ -31,9 +31,10 @@ const router = useIonRouter();
 async function cerrarSesion() {
   try {
     await sesion.logout();
-  } catch (error) {
-    // Si falla el cierre, la sesión se mantiene y se sigue en el listado
-    mostrarError(error.message);
+  } catch {
+    // Si falla el cierre, la sesión se mantiene y se sigue en el listado.
+    // Se usa un mensaje fijo porque el del navegador ("Failed to fetch") está en inglés.
+    mostrarError('No se ha podido cerrar la sesión');
     return;
   }
   // Se reemplaza la pila: el botón atrás no vuelve al listado
