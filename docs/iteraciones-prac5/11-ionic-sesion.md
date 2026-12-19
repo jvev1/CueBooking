@@ -67,3 +67,48 @@ Crear el proyecto de la app móvil con Ionic para Vue, conectarlo al backend de 
 8. Quitar de la plantilla blank lo que no se usa (`ExploreContainer`, página Home) y revisar `App.vue` (solo `ion-app` y `ion-router-outlet`).
 9. Tests con Vitest en frontend-ionic/tests (misma configuración que frontend-vue, con jsdom): store de sesión, validación y composable del login, y guardas del router. Probar a mano en el navegador los casos de atrás y recarga. Las dependencias de test (`vitest`, `@vue/test-utils`, `jsdom`) se añaden si la plantilla no las trae ya configuradas.
 10. Crear frontend-ionic/README.md (instalación, `.env`, arranque, tests y usuarios de prueba) y una sección inicial en ARCHITECTURE.md con la tabla de reutilización: sin cambios (servicios y validación), adaptado (store de sesión: ninguno; router: se cambia por el de Ionic) y nuevo (pages, composable del login).
+
+## TEST_PLAN
+
+| Caso | Resultado esperado | Resultado |
+|---|---|---|
+| Validar login con email y contraseña vacíos | Error en los dos campos | Pendiente |
+| Validar login con email mal escrito | Error en el email | Pendiente |
+| Validar login con contraseña "123" | Error en la contraseña | Pendiente |
+| Validar login con datos correctos | Sin errores | Pendiente |
+| Login correcto en el store | Guarda el usuario y su perfil | Pendiente |
+| Login incorrecto en el store | Error y no hay sesión | Pendiente |
+| Falla el perfil tras un login correcto | Se cierra la sesión, error y no hay sesión | Pendiente |
+| Cargar la sesión al recargar con sesión guardada | Recupera el usuario y su perfil | Pendiente |
+| Cargar la sesión sin sesión guardada | No hay sesión | Pendiente |
+| Falla el perfil al recargar con sesión guardada | Se cierra la sesión, error y no hay sesión | Pendiente |
+| Logout en el store | No queda usuario ni perfil | Pendiente |
+| Enviar el login vacío | Errores en los campos y no se llama al backend | Pendiente |
+| Enviar el login dos veces seguidas | Solo se llama una vez al backend mientras se envía | Pendiente |
+| Enviar el login con contraseña mal | Mensaje "Email o contraseña incorrectos", conserva el email y borra la contraseña | Pendiente |
+| Enviar el login sin conexión con el servidor | Mensaje "No se ha podido conectar con el servidor" y conserva email y contraseña | Pendiente |
+| Escribir un valor válido en un campo con error | El error de ese campo desaparece | Pendiente |
+| Escribir en un campo antes del primer envío | No muestra errores | Pendiente |
+| Enviar el login correcto | Va a /eventos | Pendiente |
+| Ir a /eventos sin sesión | Redirige a /login | Pendiente |
+| Ir a /login sin sesión | Se muestra el login | Pendiente |
+| Ir a /login con sesión | Redirige a /eventos | Pendiente |
+| Ir a / con sesión | Redirige a /eventos | Pendiente |
+| Ir a / sin sesión | Redirige a /login | Pendiente |
+| Ir a una ruta que no existe | Redirige a / | Pendiente |
+| Abrir la app sin sesión (navegador) | Se ve el login, sin cabecera ni botón atrás | Pendiente |
+| Tipo de campo del email (navegador) | El campo es de tipo email, sin mayúscula inicial ni autocorrección | Pendiente |
+| Pulsar el ojo de la contraseña (navegador) | Se muestra y se oculta | Pendiente |
+| Pulsar Intro en el email y después en la contraseña (navegador) | El foco pasa a la contraseña y después se envía | Pendiente |
+| Enviar con la red lenta (navegador) | Botón cargando y desactivado hasta que responde | Pendiente |
+| Login con el organizador de prueba (navegador) | Va a /eventos y se ve su nombre y "Organizador" | Pendiente |
+| Login con el DJ de prueba (navegador) | Va a /eventos y se ve su nombre y "DJ" | Pendiente |
+| Atrás del navegador tras el login | No vuelve al login | Pendiente |
+| Recargar /eventos con sesión | Sigue en /eventos con el nombre y el rol, sin ver el login | Pendiente |
+| Escribir /login con sesión (navegador) | Redirige a /eventos | Pendiente |
+| Pulsar cerrar sesión | Va al login sin pedir confirmación | Pendiente |
+| Atrás del navegador tras el logout | No vuelve a /eventos | Pendiente |
+| Escribir /eventos tras el logout | Redirige a /login | Pendiente |
+| Cerrar sesión sin conexión | Toast con el error y sigue en /eventos con la sesión | Pendiente |
+| Login con un usuario sin perfil | Toast con el error, no hay sesión y sigue en el login | Pendiente |
+| Atrás del sistema en el listado (Android) | Sale de la app y no lleva al login | Pendiente |
