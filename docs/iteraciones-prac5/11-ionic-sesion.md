@@ -48,3 +48,22 @@ Crear el proyecto de la app móvil con Ionic para Vue, conectarlo al backend de 
 
 - Listado, detalle, creación, edición y borrado de eventos (iteraciones 12 y 13).
 - Registro, edición del perfil y recuperar la contraseña.
+
+## PLAN
+
+1. Crear el proyecto en /frontend-ionic con el CLI de Ionic (`ionic start frontend-ionic blank --type vue`, sin Capacitor por ahora) y añadir `@supabase/supabase-js` y `pinia`. Crear frontend-ionic/.env.example con VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY, y añadir `.env` al .gitignore.
+2. Configurar vite.config.js como en frontend-vue: alias `@` y `@backend` (carpeta src de la raíz), `dedupe` de `@supabase/supabase-js` y `server.fs.allow`. El supabaseClient de src/ ya lee `import.meta.env`, así que no hace falta uno nuevo y los servicios auth.js, perfiles.js y validacion.js se reutilizan sin cambios.
+3. Copiar `stores/sesion.js` de frontend-vue sin cambios de lógica (usuario, perfil, cargarSesion, login y logout, con sus getters).
+4. Router con `@ionic/vue-router` (`createRouter` con `createWebHistory`) y las rutas:
+   - `/` redirige a `/eventos`
+   - `/login` (LoginPage) y `/eventos` (EventosPage), en src/pages
+   - ruta `/:pathMatch(.*)*` que redirige a `/`
+   - un `beforeEach` que lee el store: si la ruta es privada (`meta.privada`) y no hay sesión va a `/login`; si va a `/login` con sesión va a `/eventos`
+5. main.js: crear la app con Pinia y el router, y esperar a `cargarSesion` antes de montar (con `try/catch`: si falla, se cierra la sesión y se guarda el mensaje para mostrarlo en un toast en el login). Con `router.isReady()` antes de montar, para que no se vea el login un instante.
+6. Validación: se usa `validarLogin` del backend. Para el comportamiento "al escribir" se crea el composable `composables/useFormularioLogin.js` con el estado (email, contraseña, errores, enviando) y las funciones `validar` y `enviar`, sin etiquetas de Ionic, para poder probarlo sin montar componentes.
+7. Pantallas:
+   - `LoginPage.vue`: título, `ion-input` de email (`type="email"`, `inputmode="email"`, `autocapitalize="off"`, `autocomplete="email"`, `enterkeyhint="next"`) y de contraseña (`type="password"` con `ion-input-password-toggle`, `enterkeyhint="go"`), con `error-text` debajo de cada campo y `ion-button` con `ion-spinner` y desactivado mientras se envía. Intro en el email pasa el foco a la contraseña; en la contraseña envía. Si el login es correcto, `useIonRouter().navigate('/eventos', 'root', 'replace')`. Los errores del servidor salen con `toastController` (color danger, abajo) y se borra la contraseña salvo en el error de conexión.
+   - `EventosPage.vue`: `ion-header` con título "Eventos" y botón con el icono `logOutOutline`, y en el contenido el texto provisional y el nombre y rol del usuario. El botón llama a `sesion.logout()` y navega a `/login` con `'root'` y `'replace'`; si falla, toast con el error.
+8. Quitar de la plantilla blank lo que no se usa (`ExploreContainer`, página Home) y revisar `App.vue` (solo `ion-app` y `ion-router-outlet`).
+9. Tests con Vitest en frontend-ionic/tests (misma configuración que frontend-vue, con jsdom): store de sesión, validación y composable del login, y guardas del router. Probar a mano en el navegador los casos de atrás y recarga. Las dependencias de test (`vitest`, `@vue/test-utils`, `jsdom`) se añaden si la plantilla no las trae ya configuradas.
+10. Crear frontend-ionic/README.md (instalación, `.env`, arranque, tests y usuarios de prueba) y una sección inicial en ARCHITECTURE.md con la tabla de reutilización: sin cambios (servicios y validación), adaptado (store de sesión: ninguno; router: se cambia por el de Ionic) y nuevo (pages, composable del login).
