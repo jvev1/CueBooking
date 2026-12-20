@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest'
 import { supabase } from '../src/supabaseClient.js'
 import { registrar, login, logout } from '../src/services/auth.js'
 import { crearEvento, obtenerEvento, modificarEvento, eliminarEvento } from '../src/services/eventos.js'
-import { enviarPropuesta, listarPropuestas, retirarPropuesta } from '../src/services/propuestas.js'
+import { enviarPropuesta, listarMisPropuestas, listarPropuestas, retirarPropuesta } from '../src/services/propuestas.js'
 
 const PASSWORD = 'secreta123'
 const emailUnico = (prefijo) =>
@@ -126,6 +126,10 @@ describe('Propuestas', () => {
     it('sin sesión no se ve ninguna propuesta', async () => {
       expect(await listarPropuestas(eventoAbierto.id)).toEqual([])
     })
+
+    it('sin sesión no se ve ninguna propuesta al listar las propias', async () => {
+      expect(await listarMisPropuestas()).toEqual([])
+    })
   })
 
   describe('Propuestas de otro DJ (DJ 2)', () => {
@@ -141,6 +145,17 @@ describe('Propuestas', () => {
     })
 
     // Que la propuesta de DJ 1 sigue existiendo se comprueba después, al listar como organizador
+    it('un DJ solo ve sus propuestas al listar las propias, con los datos de su evento', async () => {
+      const propuestas = await listarMisPropuestas()
+      expect(propuestas.map((p) => p.id)).toEqual([propuestaDj2.id])
+      expect(propuestas[0].evento).toMatchObject({
+        id: eventoAbierto.id,
+        titulo: 'Noche Techno',
+        ciudad: 'Alicante',
+        estado: 'abierto'
+      })
+    })
+
     it('un DJ no puede retirar la propuesta de otro', async () => {
       await expect(retirarPropuesta(propuestaDj1.id)).rejects.toThrow(/permiso/)
     })
@@ -169,6 +184,12 @@ describe('Propuestas', () => {
       const evento = await obtenerEvento(eventoAbierto.id)
       expect(evento.id).toBe(eventoAbierto.id)
       expect(evento.propuestas.map((p) => p.id)).toEqual([propuestaDj1.id, propuestaDj2.id])
+    })
+
+    it('el organizador ve las propuestas de sus eventos al listar las propias, de la más reciente a la más antigua', async () => {
+      const propuestas = await listarMisPropuestas()
+      expect(propuestas.map((p) => p.id)).toEqual([propuestaDj2.id, propuestaDj1.id, propuestaEnEventoParaBorrar.id])
+      expect(propuestas.map((p) => p.evento.titulo)).toEqual(['Noche Techno', 'Noche Techno', 'Noche Para Borrar'])
     })
 
     it('el organizador borra un evento con propuestas', async () => {

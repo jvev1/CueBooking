@@ -40,3 +40,8 @@ export function fechaParaFormulario(fecha) {
   const dia = `${valor.getFullYear()}-${dosCifras(valor.getMonth() + 1)}-${dosCifras(valor.getDate())}`;
   return `${dia}T${dosCifras(valor.getHours())}:${dosCifras(valor.getMinutes())}:00`;
 }
+
+/** Duración de una propuesta en minutos (por ejemplo, "90 min"). */
+export function formatearDuracion(minutos) {
+  return `${minutos} min`;
+}

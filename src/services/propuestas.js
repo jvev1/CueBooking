@@ -54,6 +54,20 @@ export async function listarPropuestas(eventoId) {
   return data
 }
 
+/**
+ * Propuestas que el usuario con sesión puede ver, con los datos de su evento, de la más reciente
+ * a la más antigua. Qué propuestas llegan lo decide la política RLS: las propias de un DJ, o las
+ * de sus eventos para un organizador. Sin sesión no llega ninguna.
+ */
+export async function listarMisPropuestas() {
+  const { data, error } = await supabase
+    .from('propuestas')
+    .select('*, evento:eventos(id, titulo, fecha, ciudad, estado)')
+    .order('creado_en', { ascending: false })
+  if (error) throw new Error(error.message)
+  return data
+}
+
 /** Retira (borra) una propuesta propia. RLS impide borrar las de otro DJ. */
 export async function retirarPropuesta(id) {
   const usuario = await usuarioActual()

@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { colorEstado, fechaParaFormulario, formatearFecha, formatearPresupuesto, nombreEstado } from '@/utils/formato.js';
+import {
+  colorEstado,
+  fechaParaFormulario,
+  formatearDuracion,
+  formatearFecha,
+  formatearPresupuesto,
+  nombreEstado,
+} from '@/utils/formato.js';
 
 describe('Formato', () => {
   it('formatea una fecha como dd/mm/aaaa hh:mm', () => {
@@ -32,5 +39,10 @@ describe('Formato', () => {
   it('pasa una fecha al formato de ion-datetime, en hora local', () => {
     expect(fechaParaFormulario(new Date(2027, 0, 5, 9, 7))).toBe('2027-01-05T09:07:00');
     expect(fechaParaFormulario(new Date(2027, 11, 31, 23, 30).toISOString())).toBe('2027-12-31T23:30:00');
+  });
+
+  it('formatea la duración en minutos', () => {
+    expect(formatearDuracion(90)).toBe('90 min');
+    expect(formatearDuracion(1)).toBe('1 min');
   });
 });
