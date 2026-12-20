@@ -69,11 +69,14 @@
 
 ### Rutas
 
+- Las pantallas privadas son hijas de TabsPage (`ion-tabs`), que pone la barra de tabs "Eventos" y "Propuestas". Cada tab tiene su propia pila de pantallas: al cambiar de tab se conserva la pantalla en la que se estaba, y el botón atrás solo vuelve por la pila del tab activo. El login queda fuera, sin tabs.
 - /login → LoginPage. Con sesión redirige a /eventos.
 - /eventos → EventosPage, privada (`meta.privada`): sin sesión redirige a /login.
 - /eventos/nuevo → NuevoEventoPage. Solo organizadores (`meta.soloOrganizador`): con otro rol redirige a /eventos. Va antes que /eventos/:id.
 - /eventos/:id → DetalleEventoPage, privada.
 - /eventos/:id/editar → EditarEventoPage, privada. Si el evento no existe o no es del usuario, la pantalla lleva al detalle (el router no lo sabe sin cargarlo).
+- /propuestas → PropuestasPage, privada. Un DJ ve las propuestas que ha enviado y un organizador las que han recibido sus eventos (lo decide RLS).
+- /propuestas/nueva → NuevaPropuestaPage. Solo DJ (`meta.soloDj`): con otro rol redirige a /propuestas.
 - / redirige a /eventos y cualquier otra ruta redirige a /.
 - Al hacer login, logout y crear un evento se navega con `replace` para que el botón atrás no vuelva a pantallas que ya no tienen sentido (Ionic mantiene la pila de pantallas en memoria).
 - main.js carga la sesión antes de instalar el router, con un tiempo máximo de 8 segundos. Si falla, LoginPage muestra el error en un toast.
@@ -82,11 +85,14 @@
 
 - Store `sesion`: copia del de frontend-vue.
 - Store `eventos`: a diferencia del de Vue, acumula los eventos de las páginas cargadas (scroll infinito) con las acciones `cargarPrimera`, `cargarMas` y `actualizar`. Un contador de peticiones hace que, si las respuestas llegan desordenadas, solo valga la última. También guarda el evento del detalle (`cargarEvento`) y tiene `crearEvento`, `modificarEvento` y `eliminarEvento`.
+- Store `propuestas`: el listado de propuestas (`cargar`, `actualizar`), los nombres de los DJ para el organizador, `enviarPropuesta`, `retirarPropuesta` y `cargarEventosDisponibles` (eventos abiertos, futuros y sin propuesta del DJ, para el selector). Usa `listarMisPropuestas`, un servicio nuevo en la capa de servicios.
 
 ### Coherencia entre pantallas
 
 - Ionic mantiene el listado en la pila al abrir el detalle y no lo vuelve a montar al volver. Así, si no se ha hecho ningún cambio, el listado se queda con sus páginas y su posición.
 - Al crear, modificar o eliminar un evento, el store activa `listadoDesactualizado`. EventosPage lo comprueba en `onIonViewWillEnter` y, si está activo, carga otra vez desde la primera página.
+- Con los tabs, las pantallas de cada tab siguen montadas al cambiar de uno a otro. Por eso el listado de propuestas funciona igual que el de eventos (se carga en `onMounted` y se vuelve a cargar al mostrarse solo si `desactualizado`). El store `propuestas` tiene además un contador `cambios`, que sube al enviar o retirar una propuesta: el detalle de un evento, que puede estar abierto en el otro tab, lo compara en `onIonViewWillEnter` con el valor que vio al cargarse y, si ha cambiado, vuelve a cargar el evento con sus propuestas.
+- Al cerrar sesión se vacía el store `propuestas`, para que el siguiente usuario no vea nada del anterior.
 - El detalle se carga en `onMounted` (se crea cada vez que se abre un evento). Al volver de editar sigue montado y muestra el evento que `modificarEvento` ya ha actualizado en el store.
 
 ### Componentes
@@ -94,6 +100,7 @@
 - EventosPage: `ion-refresher` (pull to refresh) e `ion-infinite-scroll`, que solo se muestra mientras hay más eventos y no hay error (con `disabled`, Ionic deja de lanzar el evento si se desactiva mientras carga). Si los eventos cargados no llenan la pantalla, pide más hasta llenarla. Botón flotante "+" para organizadores.
 - FormularioEvento: formulario común a crear y editar. Su lógica (validación con `validarFormularioEvento`, datos limpios, solo los campos cambiados al editar y detección de cambios) está en composables/useFormularioEvento.js, sin Ionic para poder probarla.
 - useDescartarCambios: guarda del router que pregunta con un alert antes de salir de un formulario con cambios sin guardar. Vale también para el botón atrás del sistema y el del navegador. El gesto de volver de iOS no se ha probado.
+- PropuestasPage, ItemPropuesta y PropuestasEvento (sección del detalle de un evento). NuevaPropuestaPage usa FormularioPropuesta, con su lógica en composables/useFormularioPropuesta.js, y la misma guarda de descartar cambios que los eventos.
 - utils/avisos.js: toasts de error y de éxito y `confirmar` (alert de dos botones). utils/errores.js cambia los fallos de red por un mensaje fijo.
 
 ## Frontend parcial en React
