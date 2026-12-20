@@ -21,7 +21,7 @@ supabase/migrations/   SQL de tablas y políticas RLS
 src/
   supabaseClient.js    Cliente de Supabase
   services/            Capa de servicios (casos de uso)
-scripts/               Scripts auxiliares (usuarios de prueba)
+scripts/               Scripts auxiliares (usuarios y eventos de ejemplo)
 tests/                 Pruebas automatizadas del backend (Vitest)
 frontend-vue/          Frontend en Vue
 frontend-react/        Frontend parcial en React (listado y borrado de eventos)
@@ -109,6 +109,10 @@ El frontend usa la capa de servicios de `src/services` (alias `@backend`), así 
    npm run test:unit
    ```
 5. Iniciar sesión con los usuarios de prueba de la sección anterior.
+6. Para probar el listado con scroll infinito hacen falta más de 10 eventos. Este script crea 25 eventos de ejemplo con el organizador de prueba (si ya existen, solo crea los que faltan). Se ejecuta desde la raíz del repositorio:
+   ```bash
+   node --env-file=.env scripts/crear-eventos-ejemplo.js
+   ```
 
 Como en el frontend de Vue, usa la capa de servicios de `src` (alias `@backend`), así que necesita la carpeta `src` de la raíz, pero no su `node_modules`.
 

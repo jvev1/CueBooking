@@ -63,7 +63,6 @@ Cambiar la pantalla provisional de eventos por un listado pensado para móvil: l
    - `onMounted` llama a `cargarPrimera`. Como el listado se queda en la pila al ir al detalle, no se vuelve a montar al volver. Al cerrar sesión y entrar otra vez, la página sí se monta de nuevo y se recarga.
    - `ion-refresher` (slot="fixed") con `@ionRefresh`: llama a `actualizar`, completa el refresher (`ev.target.complete()`) y, si devuelve `false`, muestra el toast "No se ha podido actualizar el listado".
    - estados en el contenido: `ion-spinner` centrado mientras `cargando`; mensaje y botón "Reintentar" si `error`; "Todavía no hay eventos publicados" si la carga termina sin eventos; y si hay eventos, el `ion-list` de `ItemEvento`.
-   - `ion-infinite-scroll` (threshold "100px") después de la lista, con `@ionInfinite`: llama a `cargarMas` y completa el evento. Está desactivado (`disabled`) si no hay más o si hay `errorMas`, para que no reintente en bucle. Con `ion-infinite-scroll-content` para el indicador de carga.
    - al final de la lista: "No hay más eventos" si no hay más, o "No se han podido cargar más eventos" con el botón "Reintentar" si `errorMas`.
 6. `pages/DetalleEventoPage.vue` provisional, con `ion-back-button` (defaultHref="/eventos") y el texto "Aquí irá el detalle del evento". Nueva ruta `/eventos/:id` en el router, con `meta.privada`.
 7. Tests con Vitest (con los servicios simulados):
@@ -77,45 +76,83 @@ Cambiar la pantalla provisional de eventos por un listado pensado para móvil: l
 
 | Caso | Resultado esperado | Resultado |
 |---|---|---|
-| Formatear una fecha | dd/mm/aaaa hh:mm | Pendiente |
-| Nombre de cada estado | Abierto, Cerrado y Completado | Pendiente |
-| Color de cada estado | Abierto en verde, Cerrado en amarillo y Completado en gris | Pendiente |
-| Carga inicial con eventos | Guarda los 10 primeros y el total, y no hay error | Pendiente |
-| Carga inicial sin eventos | La lista queda vacía y no hay error | Pendiente |
-| Falla la carga inicial | Error "No se han podido cargar los eventos" y la lista vacía | Pendiente |
-| Reintentar tras el error de la carga inicial | Vuelve a pedir la página 1 y quita el error | Pendiente |
-| Mientras se hace la carga inicial | `cargando` es verdadero hasta que responde | Pendiente |
-| Cargar más | Pide la página siguiente y añade los eventos al final | Pendiente |
-| Cargar más con un evento repetido | El evento que ya estaba no se añade otra vez | Pendiente |
-| Cargar más cuando ya están todos | No pide nada y `hayMas` es falso | Pendiente |
-| Cargar más mientras ya se está cargando | No hace una segunda petición | Pendiente |
-| Falla la carga de una página adicional | Mantiene los eventos cargados y activa `errorMas` | Pendiente |
-| Reintentar tras fallar una página adicional | Vuelve a pedir esa misma página, quita `errorMas` y añade los eventos | Pendiente |
-| Actualizar | Pide la página 1 y sustituye la lista | Pendiente |
-| Actualizar y después cargar más | Pide la página 2 y sigue desde ahí | Pendiente |
-| Falla la actualización con eventos en la lista | Los mantiene y devuelve `false` | Pendiente |
-| Falla la actualización sin eventos | Error "No se han podido cargar los eventos" | Pendiente |
-| Actualizar desde el listado vacío | Pasa a mostrar los eventos | Pendiente |
-| Actualizar mientras se carga una página adicional | Se descarta el resultado de la carga adicional y la lista queda con la página 1 | Pendiente |
-| Respuestas desordenadas | Solo se guarda la de la última petición | Pendiente |
-| Ir a /eventos/:id sin sesión | Redirige a /login | Pendiente |
-| Ir a /eventos/:id con sesión | Se muestra el detalle | Pendiente |
-| Entrar en /eventos con eventos (navegador) | Indicador de carga y después 10 eventos con título, fecha, ciudad, género y estado | Pendiente |
-| Orden del listado (navegador) | De la fecha más próxima a la más lejana | Pendiente |
-| Evento sin género (navegador) | No muestra el género | Pendiente |
-| Bajar hasta el final de la lista (navegador) | Se cargan los 10 siguientes, sale el indicador de carga y no se mueve lo que se ve | Pendiente |
-| Bajar hasta el final del todo (navegador) | Carga las páginas que faltan y sale "No hay más eventos" | Pendiente |
-| Llegar al final sin más eventos (navegador) | No se piden más eventos | Pendiente |
-| Fallo al cargar una página adicional (navegador, con la petición interceptada desde la consola) | Se mantienen los eventos y sale "No se han podido cargar más eventos" con "Reintentar" | Pendiente |
-| Pulsar "Reintentar" con la red recuperada (navegador) | Se cargan los eventos que faltan y desaparece el mensaje | Pendiente |
-| Tirar de la lista hacia abajo (navegador) | Indicador de actualización y, al terminar, los 10 primeros eventos | Pendiente |
-| Actualizar estando al final de la lista (navegador) | La lista vuelve a los 10 primeros y se puede cargar más otra vez | Pendiente |
-| Fallo al actualizar con eventos en pantalla (navegador, con la petición interceptada) | Se mantienen y sale el toast "No se ha podido actualizar el listado" | Pendiente |
-| Fallo en la carga inicial (navegador, con la petición interceptada) | "No se han podido cargar los eventos" con "Reintentar", distinto del listado vacío | Pendiente |
-| Pulsar "Reintentar" en la carga inicial con la red recuperada (navegador) | Se muestran los eventos | Pendiente |
-| Listado sin eventos (navegador, con la petición interceptada para que no devuelva ninguno) | "Todavía no hay eventos publicados" | Pendiente |
-| Tocar un evento (navegador) | Abre /eventos/:id con el botón atrás en la cabecera | Pendiente |
-| Volver desde el detalle (navegador) | El listado conserva las páginas cargadas y la posición, sin cargar de nuevo | Pendiente |
-| Cerrar sesión y entrar con otro usuario (navegador) | El listado se carga otra vez desde la primera página | Pendiente |
-| Ver el listado como organizador y como DJ (navegador) | Los dos ven los mismos eventos | Pendiente |
-| Comprobar la sesión tras la iteración 11 (navegador) | Siguen funcionando el login, el logout y las redirecciones | Pendiente |
+| Formatear una fecha | dd/mm/aaaa hh:mm | OK |
+| Nombre de cada estado | Abierto, Cerrado y Completado | OK |
+| Color de cada estado | Abierto en verde, Cerrado en amarillo y Completado en gris | OK |
+| Carga inicial con eventos | Guarda los 10 primeros y el total, y no hay error | OK |
+| Carga inicial sin eventos | La lista queda vacía y no hay error | OK |
+| Falla la carga inicial | Error "No se han podido cargar los eventos" y la lista vacía | OK |
+| Reintentar tras el error de la carga inicial | Vuelve a pedir la página 1 y quita el error | OK |
+| Mientras se hace la carga inicial | `cargando` es verdadero hasta que responde | OK |
+| Cargar más | Pide la página siguiente y añade los eventos al final | OK |
+| Cargar más con un evento repetido | El evento que ya estaba no se añade otra vez | OK |
+| Cargar más cuando ya están todos | No pide nada y `hayMas` es falso | OK |
+| Cargar más mientras ya se está cargando | No hace una segunda petición | OK |
+| Falla la carga de una página adicional | Mantiene los eventos cargados y activa `errorMas` | OK |
+| Reintentar tras fallar una página adicional | Vuelve a pedir esa misma página, quita `errorMas` y añade los eventos | OK |
+| Actualizar | Pide la página 1 y sustituye la lista | OK |
+| Actualizar y después cargar más | Pide la página 2 y sigue desde ahí | OK |
+| Falla la actualización con eventos en la lista | Los mantiene y devuelve `false` | OK |
+| Falla la actualización sin eventos | Error "No se han podido cargar los eventos" | OK |
+| Actualizar desde el listado vacío | Pasa a mostrar los eventos | OK |
+| Actualizar mientras se carga una página adicional | Se descarta el resultado de la carga adicional y la lista queda con la página 1 | OK |
+| Actualizar mientras se hace la carga inicial | El indicador de carga desaparece y se muestran los eventos | OK |
+| Falla la actualización durante la carga inicial | El indicador de carga desaparece y sale el error de la carga inicial | OK |
+| Respuestas desordenadas | Solo se guarda la de la última petición | OK |
+| Ir a /eventos/:id sin sesión | Redirige a /login | OK |
+| Ir a /eventos/:id con sesión | Se muestra el detalle | OK |
+| Entrar en /eventos con eventos (navegador) | Indicador de carga y después 10 eventos con título, fecha, ciudad, género y estado | OK |
+| Orden del listado (navegador) | De la fecha más próxima a la más lejana | OK |
+| Evento sin género (navegador) | No muestra el género | OK |
+| Bajar hasta el final de la lista (navegador) | Se cargan los 10 siguientes, sale el indicador de carga y no se mueve lo que se ve | OK |
+| Bajar hasta el final del todo (navegador) | Carga las páginas que faltan y sale "No hay más eventos" | OK |
+| Llegar al final sin más eventos (navegador) | No se piden más eventos | OK |
+| Fallo al cargar una página adicional (navegador, con la petición interceptada desde la consola) | Se mantienen los eventos y sale "No se han podido cargar más eventos" con "Reintentar" | OK |
+| Pulsar "Reintentar" con la red recuperada (navegador) | Se cargan los eventos que faltan y desaparece el mensaje | OK |
+| Tirar de la lista hacia abajo (navegador) | Indicador de actualización y, al terminar, los 10 primeros eventos | OK |
+| Actualizar estando al final de la lista (navegador) | La lista vuelve a los 10 primeros y se puede cargar más otra vez | OK |
+| Fallo al actualizar con eventos en pantalla (navegador, con la petición interceptada) | Se mantienen y sale el toast "No se ha podido actualizar el listado" | OK |
+| Fallo en la carga inicial (navegador, con la petición interceptada) | "No se han podido cargar los eventos" con "Reintentar", distinto del listado vacío | OK |
+| Pulsar "Reintentar" en la carga inicial con la red recuperada (navegador) | Se muestran los eventos | OK |
+| Actualizar mientras sale el indicador de la carga inicial (navegador, con las peticiones de eventos retrasadas 6 s y el evento del refresher lanzado desde la consola) | El indicador desaparece y se muestran los 10 eventos | OK |
+| Ventana alta en la que 10 eventos no llenan la pantalla (navegador, simulada con el zoom de la página al 40 %) | Se cargan más páginas hasta que haya desplazamiento | OK |
+| Listado sin eventos (navegador, con la petición interceptada para que no devuelva ninguno) | "Todavía no hay eventos publicados" | OK |
+| Fallo de una página adicional, "Reintentar" y seguir bajando (navegador) | Tras reintentar, al bajar se siguen cargando páginas hasta "No hay más eventos" | OK |
+| Llegar al final, actualizar y bajar otra vez (navegador) | La lista vuelve a los 10 primeros y al bajar se vuelven a cargar páginas | OK |
+| Tocar un evento (navegador) | Abre /eventos/:id con el botón atrás en la cabecera | OK |
+| Volver desde el detalle (navegador) | El listado conserva las páginas cargadas y la posición, sin cargar de nuevo | OK |
+| Cerrar sesión y entrar con otro usuario (navegador) | El listado se carga otra vez desde la primera página | OK |
+| Ver el listado como organizador y como DJ (navegador) | Los dos ven los mismos eventos | OK |
+| Comprobar la sesión tras la iteración 11 (navegador) | Siguen funcionando el login, el logout y las redirecciones | OK |
+
+
+## AI_LOG
+
+### Herramienta usada
+
+- Herramienta: Claude Code
+- Modelo: Claude Opus 5.5
+- Tipo: modelo en la nube
+
+### Uso realizado
+- ayuda con el documento de la iteración (PLAN y TEST_PLAN)
+- ayuda con el código
+
+### Prompt importante 1
+Implementa el paso 5 del PLAN: EventosPage.vue con ion-refresher, ion-infinite-scroll y ion-list. Explícame cómo evitas que el scroll infinito reintente en bucle tras un fallo y cómo se rellena la pantalla si 10 eventos no la llenan.
+
+### Decisión del estudiante:
+Acepté la solución que propuso la IA para el scroll infinito, porque cubre los requisitos de la SPEC: se desactiva tras un fallo hasta pulsar "Reintentar" y se cargan más eventos si la lista no llena la pantalla.
+
+### Correcciones manuales
+- Probando el listado con el backend real, después de que fallara una página adicional y pulsar "Reintentar", el scroll infinito dejaba de cargar más páginas. Era porque desactivaba ion-infinite-scroll con la propiedad disabled mientras estaba cargando, y Ionic no vuelve a lanzar el evento al reactivarlo. En EventosPage.vue lo cambié por un v-if, para que el componente se cree de nuevo cuando hay más eventos y no hay error.
+- Si se tiraba de la lista para actualizar mientras se hacía la carga inicial, el indicador de carga no desaparecía: la actualización descartaba la carga inicial (por el contador de peticiones del store) y nadie ponía cargando en falso. En eventos.js, actualizar() ahora pone cargando = false al terminar.
+
+## COMMITS RELACIONADOS
+06e9a2061cda6dc01006493f4f73ef4108863773 - spec it 12
+5d09e053324f9bbc361414e2266f016e24c27d74 - plan it12
+a4a000c7c360e1483a0b515566b8765c412f93f2 - test plan it12
+8978757c0720a4cfd52882b916348e821088214a - eventos de ejemplo para el listado
+478106bf2da310a15a9991a27d796ecefe43f500 - store de eventos y formato
+3a501fe908b6609af88b2a92e77ccfd4a95cb29b - listado de eventos con scroll infinito y pull to refresh
+18b861ed663cbd1182a21a661e318709bbea4cf7 - indicador de carga al actualizar durante la carga inicial

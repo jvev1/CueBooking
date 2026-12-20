@@ -70,10 +70,20 @@
 ### Pantallas y navegación (iteración 11)
 
 - /login → LoginPage. Solo sin sesión (con sesión redirige a /eventos). Sin cabecera ni botón atrás.
-- /eventos → EventosPage. Privada (`meta.privada`): sin sesión redirige a /login. De momento es una pantalla mínima con el nombre y el rol del usuario y el botón de cerrar sesión.
+- /eventos → EventosPage. Privada (`meta.privada`): sin sesión redirige a /login. Muestra el listado de eventos (iteración 12), con el nombre y el rol del usuario y el botón de cerrar sesión en la cabecera.
+- /eventos/:id → DetalleEventoPage, también privada. De momento es una pantalla provisional con el botón atrás (`ion-back-button`); el detalle real es de la iteración 13.
 - / redirige a /eventos, y cualquier ruta que no existe redirige a /.
 - La guarda `guardaSesion` (router/index.js) lee el store `sesion`. Al hacer login y logout se navega con `useIonRouter().navigate(ruta, 'root', 'replace')`: Ionic conserva en memoria la pila de pantallas, y si no se reemplazaran, el botón atrás volvería al login con la sesión iniciada o al listado después de cerrarla.
 - main.js carga la sesión antes de instalar el router (la guarda de la primera navegación necesita saberlo) con un tiempo máximo de 8 segundos (utils/cargarSesion.js). Si falla o se agota, el error se guarda en utils/errorInicial.js y LoginPage lo muestra en un toast.
+
+### Listado de eventos (iteración 12)
+
+- Store `eventos` (stores/eventos.js): a diferencia del de frontend-vue, que guarda una sola página, acumula los eventos de las páginas cargadas. Estado: eventos, total, última página cargada, `cargado`, y los estados `cargando` (carga inicial), `cargandoMas` y `refrescando`, con `error` y `errorMas`. Getter `hayMas` (`pagina * tamano < total`). Acciones `cargarPrimera`, `cargarMas` y `actualizar`.
+- Los eventos se piden con buscarEventos (el mismo servicio que usa Vue), de 10 en 10. `cargarMas` no añade los eventos que ya están en la lista, porque si se crea un evento entre dos cargas las páginas se desplazan y alguno podría repetirse.
+- Un contador `ultimaPeticion` hace que, si llegan respuestas desordenadas (por ejemplo, al actualizar mientras se carga otra página), solo se guarde la de la última petición.
+- EventosPage usa `ion-refresher` (pull to refresh, que llama a `actualizar`) e `ion-infinite-scroll` (que llama a `cargarMas`), que solo se muestra (`v-if`) cuando hay más eventos y no hay `errorMas`, para que no reintente en bucle: el fallo de una página adicional se muestra al final de la lista con "Reintentar". No se usa la propiedad `disabled` porque, si se desactiva mientras carga, el componente no vuelve a lanzar el evento al reactivarlo.
+- El scroll infinito de Ionic solo salta al desplazarse. Si los eventos cargados no llenan la pantalla (un móvil alto) no habría desplazamiento, así que la página comprueba el tamaño del `ion-content` tras cada carga y pide más páginas hasta llenarla.
+- Coherencia entre pantallas: Ionic mantiene el listado en la pila al abrir el detalle y no lo vuelve a montar al volver, así que se conservan las páginas cargadas y la posición. Por eso el listado se carga en `onMounted` y no en `onIonViewWillEnter`. Al cerrar sesión y entrar otra vez, la página se monta de nuevo y se recarga desde la primera página.
 
 ### Componentes y utilidades
 
@@ -147,9 +157,11 @@ Un DJ solo puede enviar una propuesta a cada evento. Si se borra el evento, se b
 - supabase/migrations: scripts SQL de tablas, triggers y políticas RLS
 - tests: pruebas automatizadas con Vitest
 - scripts/crear-usuarios-prueba.js: crea los usuarios de prueba fijos
+- scripts/crear-eventos-ejemplo.js: crea 25 eventos de ejemplo para probar el listado paginado
 - frontend-react: frontend parcial en React (listado y borrado)
 - frontend-ionic: app móvil con Ionic para Vue
   - src/pages: pantallas (con `ion-page`)
+  - src/components: componentes (ItemEvento)
   - src/composables, src/utils y src/stores: lógica de los formularios, utilidades y stores de Pinia
   - src/router: rutas y guarda de sesión
   - tests/unit: tests del frontend (con mocks)
