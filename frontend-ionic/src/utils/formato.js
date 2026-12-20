@@ -20,3 +20,23 @@ const COLOR_ESTADO = { abierto: 'success', cerrado: 'warning', completado: 'medi
 export function colorEstado(estado) {
   return COLOR_ESTADO[estado] ?? 'medium';
 }
+
+/** Presupuesto en euros (por ejemplo "1.500 €"), o "Sin indicar" si el evento no lo tiene. */
+export function formatearPresupuesto(presupuesto) {
+  if (presupuesto === null || presupuesto === undefined) return 'Sin indicar';
+  const importe = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', useGrouping: 'always' }).format(
+    presupuesto,
+  );
+  // Intl separa el importe y el símbolo con un espacio que no se parte: se cambia por uno normal
+  return importe.replace(/\u00a0/g, ' ');
+}
+
+/**
+ * Fecha en el formato que usa ion-datetime (aaaa-mm-ddThh:mm:00, en hora local),
+ * a partir de una fecha ISO del backend o de un Date.
+ */
+export function fechaParaFormulario(fecha) {
+  const valor = new Date(fecha);
+  const dia = `${valor.getFullYear()}-${dosCifras(valor.getMonth() + 1)}-${dosCifras(valor.getDate())}`;
+  return `${dia}T${dosCifras(valor.getHours())}:${dosCifras(valor.getMinutes())}:00`;
+}
