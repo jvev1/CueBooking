@@ -53,8 +53,9 @@ async function cargarEventos() {
   errorEventos.value = '';
   try {
     eventos.value = await store.cargarEventosDisponibles();
-  } catch {
-    errorEventos.value = 'No se han podido cargar los eventos';
+  } catch (error) {
+    // El mensaje del store dice si lo que ha fallado son los eventos o las propuestas del DJ
+    errorEventos.value = error.message;
   } finally {
     cargandoEventos.value = false;
   }

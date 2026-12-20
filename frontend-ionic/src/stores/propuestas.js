@@ -5,6 +5,7 @@ import { obtenerPerfil } from '@backend/services/perfiles.js';
 import { enviarPropuesta, listarMisPropuestas, retirarPropuesta } from '@backend/services/propuestas.js';
 
 const ERROR_CARGA = 'No se han podido cargar las propuestas';
+const ERROR_CARGA_EVENTOS = 'No se han podido cargar los eventos';
 // Eventos que se piden para el selector del formulario (el tamaño máximo de página del servicio)
 const EVENTOS_SELECTOR = 50;
 
@@ -122,13 +123,21 @@ export const usePropuestasStore = defineStore('propuestas', {
     /**
      * Eventos a los que el DJ puede enviar una propuesta: abiertos, con fecha futura y sin una
      * propuesta suya. Si todavía no se han cargado sus propuestas, se cargan antes para poder filtrar.
+     * Si falla, el error dice qué ha fallado: las propuestas o los eventos.
      */
     async cargarEventosDisponibles() {
-      if (!this.cargado) await this.cargar();
+      // Si la carga anterior falló, se vuelve a intentar: así "Reintentar" puede arreglarlo
+      if (!this.cargado || this.error) await this.cargar();
       if (this.error) throw new Error(this.error);
 
       const ahora = new Date();
-      const resultado = await buscarEventos({ pagina: 1, tamano: EVENTOS_SELECTOR, desde: ahora.toISOString() });
+      let resultado;
+      try {
+        resultado = await buscarEventos({ pagina: 1, tamano: EVENTOS_SELECTOR, desde: ahora.toISOString() });
+      } catch {
+        // Así la pantalla puede mostrar el mensaje del error, que dice qué ha fallado (eventos o propuestas)
+        throw new Error(ERROR_CARGA_EVENTOS);
+      }
       const conPropuesta = new Set(this.propuestas.map((propuesta) => propuesta.evento_id));
       return resultado.datos.filter(
         (evento) => evento.estado === 'abierto' && new Date(evento.fecha) > ahora && !conPropuesta.has(evento.id),

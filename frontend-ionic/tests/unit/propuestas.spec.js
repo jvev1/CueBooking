@@ -281,7 +281,7 @@ describe('Store de propuestas', () => {
       const store = usePropuestasStore();
       store.cargado = true;
 
-      await expect(store.cargarEventosDisponibles()).rejects.toThrow('Failed to fetch');
+      await expect(store.cargarEventosDisponibles()).rejects.toThrow('No se han podido cargar los eventos');
     });
 
     it('si fallan las propuestas, no se puede filtrar y lanza el error', async () => {
@@ -290,6 +290,18 @@ describe('Store de propuestas', () => {
 
       await expect(store.cargarEventosDisponibles()).rejects.toThrow('No se han podido cargar las propuestas');
       expect(buscarEventos).not.toHaveBeenCalled();
+    });
+
+    it('si la carga anterior de propuestas falló, la repite y puede recuperarse', async () => {
+      listarMisPropuestas.mockRejectedValueOnce(new Error('Failed to fetch')).mockResolvedValueOnce([propuesta(1, 'e1')]);
+      buscarEventos.mockResolvedValue({ datos: [evento('e1'), evento('e2')] });
+      const store = usePropuestasStore();
+
+      await expect(store.cargarEventosDisponibles()).rejects.toThrow('No se han podido cargar las propuestas');
+      const disponibles = await store.cargarEventosDisponibles();
+
+      expect(disponibles.map((e) => e.id)).toEqual(['e2']);
+      expect(store.error).toBeNull();
     });
   });
 });
