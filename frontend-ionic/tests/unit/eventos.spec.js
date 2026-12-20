@@ -278,6 +278,36 @@ describe('Store de eventos', () => {
     expect(store.cargandoMas).toBe(false);
   });
 
+  it('si se actualiza durante la carga inicial, el indicador de carga desaparece y se muestran los eventos', async () => {
+    const inicial = pendiente();
+    buscarEventos.mockReturnValueOnce(inicial.promesa).mockResolvedValueOnce(pagina(1));
+    const store = useEventosStore();
+
+    const carga = store.cargarPrimera();
+    expect(store.cargando).toBe(true);
+    await store.actualizar();
+    inicial.resolver(pagina(1));
+    await carga;
+
+    expect(store.cargando).toBe(false);
+    expect(store.cargado).toBe(true);
+    expect(store.eventos).toHaveLength(10);
+  });
+
+  it('si falla la actualización durante la carga inicial, el indicador desaparece y sale el error', async () => {
+    const inicial = pendiente();
+    buscarEventos.mockReturnValueOnce(inicial.promesa).mockRejectedValueOnce(new Error('fallo'));
+    const store = useEventosStore();
+
+    const carga = store.cargarPrimera();
+    await store.actualizar();
+    inicial.resolver(pagina(1));
+    await carga;
+
+    expect(store.cargando).toBe(false);
+    expect(store.error).toBe('No se han podido cargar los eventos');
+  });
+
   it('si llegan respuestas desordenadas, solo se guarda la de la última petición', async () => {
     const lenta = pendiente();
     buscarEventos

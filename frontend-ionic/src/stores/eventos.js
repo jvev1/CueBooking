@@ -121,6 +121,8 @@ export const useEventosStore = defineStore('eventos', {
       } finally {
         if (peticion === ultimaPeticion) {
           this.refrescando = false;
+          // Si se actualizó durante la carga inicial, esa carga queda descartada y ya no apaga el indicador
+          this.cargando = false;
           this.cargado = true;
         }
       }
