@@ -63,34 +63,38 @@
 
 ## Frontend móvil (Ionic)
 
-- App con aspecto de app móvil en la carpeta /frontend-ionic: Ionic para Vue (plantilla blank, en JavaScript) con Vite, creada con el CLI de Ionic. Es un proyecto nuevo y distinto de frontend-vue. Las iteraciones están en docs/iteraciones-prac5.
-- Router de Ionic (`@ionic/vue-router`, con `ion-router-outlet`), Pinia para el estado compartido, y tests con Vitest y Vue Test Utils con los servicios sustituidos por mocks.
-- Acceso al backend: igual que en Vue, con el alias `@backend` de vite.config.js (`server.fs.allow` y `resolve.dedupe`) y el src/supabaseClient.js compartido, que lee VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY de frontend-ionic/.env. Los componentes nunca usan Supabase directamente.
+- App con aspecto de app móvil en la carpeta /frontend-ionic: Ionic para Vue (en JavaScript) con Vite. Es un proyecto nuevo y distinto de frontend-vue. Las iteraciones están en docs/iteraciones-prac5.
+- Router de Ionic (`@ionic/vue-router`), Pinia, y tests con Vitest y Vue Test Utils con los servicios sustituidos por mocks.
+- Usa la misma capa de servicios que frontend-vue, con el alias `@backend` y el src/supabaseClient.js compartido (variables en frontend-ionic/.env). Los componentes no usan Supabase directamente.
 
-### Pantallas y navegación (iteración 11)
+### Rutas
 
-- /login → LoginPage. Solo sin sesión (con sesión redirige a /eventos). Sin cabecera ni botón atrás.
-- /eventos → EventosPage. Privada (`meta.privada`): sin sesión redirige a /login. Muestra el listado de eventos (iteración 12), con el nombre y el rol del usuario y el botón de cerrar sesión en la cabecera.
-- /eventos/:id → DetalleEventoPage, también privada. De momento es una pantalla provisional con el botón atrás (`ion-back-button`); el detalle real es de la iteración 13.
-- / redirige a /eventos, y cualquier ruta que no existe redirige a /.
-- La guarda `guardaSesion` (router/index.js) lee el store `sesion`. Al hacer login y logout se navega con `useIonRouter().navigate(ruta, 'root', 'replace')`: Ionic conserva en memoria la pila de pantallas, y si no se reemplazaran, el botón atrás volvería al login con la sesión iniciada o al listado después de cerrarla.
-- main.js carga la sesión antes de instalar el router (la guarda de la primera navegación necesita saberlo) con un tiempo máximo de 8 segundos (utils/cargarSesion.js). Si falla o se agota, el error se guarda en utils/errorInicial.js y LoginPage lo muestra en un toast.
+- /login → LoginPage. Con sesión redirige a /eventos.
+- /eventos → EventosPage, privada (`meta.privada`): sin sesión redirige a /login.
+- /eventos/nuevo → NuevoEventoPage. Solo organizadores (`meta.soloOrganizador`): con otro rol redirige a /eventos. Va antes que /eventos/:id.
+- /eventos/:id → DetalleEventoPage, privada.
+- /eventos/:id/editar → EditarEventoPage, privada. Si el evento no existe o no es del usuario, la pantalla lleva al detalle (el router no lo sabe sin cargarlo).
+- / redirige a /eventos y cualquier otra ruta redirige a /.
+- Al hacer login, logout y crear un evento se navega con `replace` para que el botón atrás no vuelva a pantallas que ya no tienen sentido (Ionic mantiene la pila de pantallas en memoria).
+- main.js carga la sesión antes de instalar el router, con un tiempo máximo de 8 segundos. Si falla, LoginPage muestra el error en un toast.
 
-### Listado de eventos (iteración 12)
+### Estado compartido
 
-- Store `eventos` (stores/eventos.js): a diferencia del de frontend-vue, que guarda una sola página, acumula los eventos de las páginas cargadas. Estado: eventos, total, última página cargada, `cargado`, y los estados `cargando` (carga inicial), `cargandoMas` y `refrescando`, con `error` y `errorMas`. Getter `hayMas` (`pagina * tamano < total`). Acciones `cargarPrimera`, `cargarMas` y `actualizar`.
-- Los eventos se piden con buscarEventos (el mismo servicio que usa Vue), de 10 en 10. `cargarMas` no añade los eventos que ya están en la lista, porque si se crea un evento entre dos cargas las páginas se desplazan y alguno podría repetirse.
-- Un contador `ultimaPeticion` hace que, si llegan respuestas desordenadas (por ejemplo, al actualizar mientras se carga otra página), solo se guarde la de la última petición.
-- EventosPage usa `ion-refresher` (pull to refresh, que llama a `actualizar`) e `ion-infinite-scroll` (que llama a `cargarMas`), que solo se muestra (`v-if`) cuando hay más eventos y no hay `errorMas`, para que no reintente en bucle: el fallo de una página adicional se muestra al final de la lista con "Reintentar". No se usa la propiedad `disabled` porque, si se desactiva mientras carga, el componente no vuelve a lanzar el evento al reactivarlo.
-- El scroll infinito de Ionic solo salta al desplazarse. Si los eventos cargados no llenan la pantalla (un móvil alto) no habría desplazamiento, así que la página comprueba el tamaño del `ion-content` tras cada carga y pide más páginas hasta llenarla.
-- Coherencia entre pantallas: Ionic mantiene el listado en la pila al abrir el detalle y no lo vuelve a montar al volver, así que se conservan las páginas cargadas y la posición. Por eso el listado se carga en `onMounted` y no en `onIonViewWillEnter`. Al cerrar sesión y entrar otra vez, la página se monta de nuevo y se recarga desde la primera página.
+- Store `sesion`: copia del de frontend-vue.
+- Store `eventos`: a diferencia del de Vue, acumula los eventos de las páginas cargadas (scroll infinito) con las acciones `cargarPrimera`, `cargarMas` y `actualizar`. Un contador de peticiones hace que, si las respuestas llegan desordenadas, solo valga la última. También guarda el evento del detalle (`cargarEvento`) y tiene `crearEvento`, `modificarEvento` y `eliminarEvento`.
 
-### Componentes y utilidades
+### Coherencia entre pantallas
 
-- LoginPage: `ion-input` de email (teclado de email) y de contraseña (con el botón para mostrarla), errores debajo de cada campo y botón con indicador de carga. Intro pasa del email a la contraseña y envía desde la contraseña.
-- composables/useFormularioLogin.js: estado del formulario (campos, errores, enviando) y la lógica de validar y enviar, sin etiquetas de Ionic para poder probarla sola. Usa `validarLogin` del backend y revalida un campo al escribir solo si ya tenía un error.
-- utils/avisos.js: toast de error común (abajo, rojo).
+- Ionic mantiene el listado en la pila al abrir el detalle y no lo vuelve a montar al volver. Así, si no se ha hecho ningún cambio, el listado se queda con sus páginas y su posición.
+- Al crear, modificar o eliminar un evento, el store activa `listadoDesactualizado`. EventosPage lo comprueba en `onIonViewWillEnter` y, si está activo, carga otra vez desde la primera página.
+- El detalle se carga en `onMounted` (se crea cada vez que se abre un evento). Al volver de editar sigue montado y muestra el evento que `modificarEvento` ya ha actualizado en el store.
 
+### Componentes
+
+- EventosPage: `ion-refresher` (pull to refresh) e `ion-infinite-scroll`, que solo se muestra mientras hay más eventos y no hay error (con `disabled`, Ionic deja de lanzar el evento si se desactiva mientras carga). Si los eventos cargados no llenan la pantalla, pide más hasta llenarla. Botón flotante "+" para organizadores.
+- FormularioEvento: formulario común a crear y editar. Su lógica (validación con `validarFormularioEvento`, datos limpios, solo los campos cambiados al editar y detección de cambios) está en composables/useFormularioEvento.js, sin Ionic para poder probarla.
+- useDescartarCambios: guarda del router que pregunta con un alert antes de salir de un formulario con cambios sin guardar. Vale también para el botón atrás del sistema y el del navegador. El gesto de volver de iOS no se ha probado.
+- utils/avisos.js: toasts de error y de éxito y `confirmar` (alert de dos botones). utils/errores.js cambia los fallos de red por un mensaje fijo.
 
 ## Frontend parcial en React
 
