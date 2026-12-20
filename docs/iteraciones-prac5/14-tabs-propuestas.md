@@ -74,3 +74,82 @@ Añadir una segunda sección a la app, las propuestas, con navegación por tabs.
    - useFormularioPropuesta.spec.js: errores de cada campo, conversión de números, datos devueltos y `hayCambios`
    - router.spec.js: `/propuestas` con los dos roles, `/propuestas/nueva` con DJ, organizador y sin sesión, y que las rutas de eventos siguen igual
 10. Probar a mano en el navegador con el backend real, con el DJ y el organizador de prueba: cambiar de tab y volver, pilas independientes, enviar (con errores de validación y bien), ver la propuesta como organizador con el nombre del DJ, retirar (cancelando y confirmando), el detalle del evento en los dos roles y los fallos simulados con peticiones interceptadas. Las propuestas creadas se retiran al terminar.
+
+## TEST_PLAN
+
+| Caso | Resultado esperado | Resultado |
+|---|---|---|
+| Servicio: DJ pide sus propuestas | Solo las suyas, con título, fecha, ciudad y estado del evento, de la más reciente a la más antigua | Pendiente |
+| Servicio: organizador pide las propuestas | Las de sus eventos y ninguna de los eventos de otro organizador | Pendiente |
+| Servicio: sin sesión | Lista vacía | Pendiente |
+| Formatear la duración | "90 min" | Pendiente |
+| Cargar las propuestas | Guarda la lista y no hay error | Pendiente |
+| Mientras se cargan | `cargando` es verdadero hasta que responde | Pendiente |
+| Cargar con la lista vacía | La lista queda vacía y `cargado` es verdadero | Pendiente |
+| Falla la carga | Error "No se han podido cargar las propuestas" y la lista vacía | Pendiente |
+| Cargar vacía la lista anterior al empezar | Mientras carga no queda ninguna propuesta del usuario anterior | Pendiente |
+| Cargar quita la marca de desactualizado | `desactualizado` es falso | Pendiente |
+| Actualizar | Sustituye la lista | Pendiente |
+| Falla la actualización con propuestas en la lista | Las mantiene y devuelve `false` | Pendiente |
+| Falla la actualización sin propuestas | Error "No se han podido cargar las propuestas" | Pendiente |
+| Respuestas desordenadas | Solo se guarda la de la última petición | Pendiente |
+| Enviar una propuesta | Llama al servicio con el evento y los datos, sube `cambios` y marca la lista como desactualizada | Pendiente |
+| Falla enviar | Lanza el error del servicio y no sube `cambios` ni marca la lista | Pendiente |
+| Retirar una propuesta | Llama al servicio, la quita de la lista, sube `cambios` y marca la lista como desactualizada | Pendiente |
+| Falla retirar | Lanza el error y la propuesta sigue en la lista | Pendiente |
+| Cargar los nombres de los DJ | Guarda el nombre de cada DJ, sin repetir peticiones por los que ya están | Pendiente |
+| Falla el perfil de un DJ | No lanza error y la propuesta se sigue mostrando sin nombre | Pendiente |
+| Eventos disponibles para el selector | Solo los abiertos, con fecha futura y sin propuesta del DJ | Pendiente |
+| Eventos disponibles con las propuestas sin cargar | Las carga antes para poder filtrar | Pendiente |
+| Falla la carga de eventos disponibles | Lanza el error | Pendiente |
+| Formulario de propuesta vacío | Errores en evento, precio y duración, y no se devuelven datos | Pendiente |
+| Precio negativo | Error "El precio no puede ser negativo" | Pendiente |
+| Duración 0, 721 o con decimales | Error de duración entre 1 y 720 | Pendiente |
+| Descripción de más de 1000 caracteres | Error de longitud máxima | Pendiente |
+| Enviar con los campos correctos | Devuelve el evento y los datos con el precio y la duración como números y la descripción vacía como `null` | Pendiente |
+| Detectar cambios en el formulario de propuesta | `hayCambios` es falso al abrir, verdadero al escribir algo y falso si se deja vacío otra vez | Pendiente |
+| Ir a /propuestas con un DJ | Se muestra la pantalla | Pendiente |
+| Ir a /propuestas con un organizador | Se muestra la pantalla | Pendiente |
+| Ir a /propuestas sin sesión | Redirige a /login | Pendiente |
+| Ir a /propuestas/nueva con un DJ | Se muestra el formulario | Pendiente |
+| Ir a /propuestas/nueva con un organizador | Redirige a /propuestas | Pendiente |
+| Ir a /propuestas/nueva sin sesión | Redirige a /login | Pendiente |
+| Las rutas de eventos siguen igual | /eventos, /eventos/nuevo, /eventos/:id y /eventos/:id/editar se comportan como en la iteración 13 | Pendiente |
+| Barra de tabs (navegador) | Aparece abajo con "Eventos" y "Propuestas" en el listado, el detalle y los formularios, y no en el login | Pendiente |
+| Cambiar de tab y volver sin perder la pantalla (navegador) | Desde el detalle de un evento, ir a "Propuestas" y volver a "Eventos" deja en el mismo detalle | Pendiente |
+| Pulsar el tab activo (navegador) | Vuelve a la primera pantalla del tab | Pendiente |
+| Botón atrás en cada tab (navegador) | Solo vuelve por la pila del tab, sin saltar al otro | Pendiente |
+| Propuestas de un DJ sin ninguna (navegador) | "Todavía no has enviado ninguna propuesta" | Pendiente |
+| Organizador sin propuestas (navegador) | "Todavía no has recibido ninguna propuesta" | Pendiente |
+| Botón "+" con un DJ y con un organizador (navegador) | Se ve con el DJ y no con el organizador | Pendiente |
+| Tipos de campo del formulario de propuesta (navegador, con las herramientas del navegador en modo móvil) | Precio con `inputmode` decimal, duración con `inputmode` numérico y el evento con selector | Pendiente |
+| Intro en el precio (navegador) | Pasa a la duración | Pendiente |
+| Enviar el formulario vacío (navegador) | Errores debajo de cada campo obligatorio y ninguna petición | Pendiente |
+| Selector de eventos (navegador) | Solo salen eventos abiertos y de fecha futura, con el título y la fecha | Pendiente |
+| Selector sin eventos disponibles (navegador, petición interceptada con una lista vacía) | Aviso "No hay eventos abiertos a los que enviar una propuesta" y no se puede enviar | Pendiente |
+| Fallo al cargar los eventos del selector (navegador, petición interceptada) | Mensaje de error con "Reintentar" que, con red, carga los eventos | Pendiente |
+| Enviar una propuesta (navegador) | Botón cargando, toast "Propuesta enviada", vuelve a "Mis propuestas" y la nueva sale la primera con el estado Pendiente | Pendiente |
+| El evento al que ya se ha enviado no sale en el selector (navegador) | No aparece al volver a abrir el formulario | Pendiente |
+| Fallo al enviar (navegador, petición interceptada) | Toast con el error y el formulario conserva lo escrito | Pendiente |
+| Atrás con algo escrito, y "Seguir editando" (navegador) | Sale el alert de descartar y se queda con lo escrito | Pendiente |
+| Atrás con algo escrito, y "Descartar" (navegador) | Vuelve a "Mis propuestas" sin llamar al backend | Pendiente |
+| Botón atrás del navegador con algo escrito (navegador) | También sale el alert de descartar | Pendiente |
+| Atrás sin escribir nada (navegador) | Vuelve directamente, sin alert | Pendiente |
+| Abrir /propuestas/nueva con el organizador escribiendo la ruta (navegador) | Se lleva a /propuestas | Pendiente |
+| Propuesta recibida, vista del organizador (navegador) | Aparece en "Propuestas recibidas" con el título del evento, el nombre del DJ, el precio, la duración y el estado, sin botones de retirar | Pendiente |
+| Propuesta con y sin descripción (navegador) | Solo se muestra la descripción si la tiene | Pendiente |
+| Actualizar tirando de la lista (navegador) | Vuelve a cargar y la lista queda igual | Pendiente |
+| Fallo al actualizar con propuestas en pantalla (navegador, petición interceptada) | Toast "No se ha podido actualizar el listado" y se mantiene la lista | Pendiente |
+| Fallo al cargar las propuestas y "Reintentar" (navegador, petición interceptada) | "No se han podido cargar las propuestas" y, con red, se muestra la lista | Pendiente |
+| Retirar y "Cancelar" (navegador) | Alert con el título del evento y, al cancelar, la propuesta sigue en la lista | Pendiente |
+| Retirar y confirmar (navegador) | Botón cargando, toast "Propuesta retirada" y desaparece de la lista | Pendiente |
+| Fallo al retirar (navegador, petición interceptada) | Toast con el error y la propuesta sigue en la lista | Pendiente |
+| Sección "Propuestas" en el detalle con el organizador del evento (navegador) | Ve todas las propuestas con el nombre del DJ | Pendiente |
+| Sección "Propuestas" en el detalle con un DJ (navegador) | Ve solo la suya, y "Todavía no hay propuestas" si no tiene | Pendiente |
+| Sección "Propuestas" con un organizador que no es el del evento (navegador) | No se muestra | Pendiente |
+| Detalle abierto en el otro tab tras enviar una propuesta (navegador) | Al volver al detalle, se ve la propuesta nueva | Pendiente |
+| Detalle abierto en el otro tab tras retirar una propuesta (navegador) | Al volver al detalle, la propuesta ya no sale | Pendiente |
+| Cambiar de usuario (navegador) | Al cerrar sesión y entrar con el otro usuario no se ven propuestas del anterior, ni mientras carga | Pendiente |
+| Volver a "Propuestas" sin haber hecho cambios (navegador) | La pantalla se queda como estaba y no se vuelve a cargar | Pendiente |
+| Forzar desde la consola que un organizador envíe una propuesta (navegador) | El backend la rechaza con "Solo los DJs pueden enviar propuestas" | Pendiente |
+| Listado, detalle, crear, editar y eliminar eventos dentro de los tabs (navegador) | Siguen funcionando como en la iteración 13 | Pendiente |
