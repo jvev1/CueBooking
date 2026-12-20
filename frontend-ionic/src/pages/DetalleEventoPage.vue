@@ -43,6 +43,7 @@
             </ion-label>
           </ion-item>
         </ion-list>
+        <propuestas-evento v-if="esPropio || sesion.esDj" :evento="evento" />
       </template>
     </ion-content>
   </ion-page>
@@ -64,13 +65,16 @@ import {
   IonSpinner,
   IonTitle,
   IonToolbar,
+  onIonViewWillEnter,
   useIonRouter,
 } from '@ionic/vue';
 import { createOutline, trashOutline } from 'ionicons/icons';
 import { computed, onMounted, ref } from 'vue';
 import { useRoute } from 'vue-router';
 
+import PropuestasEvento from '@/components/PropuestasEvento.vue';
 import { useEventosStore } from '@/stores/eventos.js';
+import { usePropuestasStore } from '@/stores/propuestas.js';
 import { useSesionStore } from '@/stores/sesion.js';
 import { confirmar, mostrarError, mostrarExito } from '@/utils/avisos.js';
 import { mensajeDeError } from '@/utils/errores.js';
@@ -78,6 +82,7 @@ import { colorEstado, formatearFecha, formatearPresupuesto, nombreEstado } from 
 
 const eventos = useEventosStore();
 const sesion = useSesionStore();
+const propuestas = usePropuestasStore();
 const router = useIonRouter();
 // El id se lee una vez al crear la pantalla (después useRoute podría dar la ruta de otra pantalla)
 const id = useRoute().params.id;
@@ -101,7 +106,18 @@ const campos = computed(() => [
 
 // La pantalla se crea cada vez que se abre un evento. Al volver de editar sigue montada y el store
 // ya tiene el evento modificado, así que no se vuelve a pedir.
-onMounted(() => eventos.cargarEvento(id));
+// Si se envían o retiran propuestas desde el otro tab con esta pantalla abierta, al volver a mostrarse
+// el contador de cambios habrá subido y se vuelve a cargar el evento con sus propuestas.
+let cambiosVistos = propuestas.cambios;
+onMounted(() => {
+  cambiosVistos = propuestas.cambios;
+  eventos.cargarEvento(id);
+});
+onIonViewWillEnter(() => {
+  if (propuestas.cambios === cambiosVistos) return;
+  cambiosVistos = propuestas.cambios;
+  eventos.cargarEvento(id);
+});
 
 async function eliminar() {
   const confirmado = await confirmar({

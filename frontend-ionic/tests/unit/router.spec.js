@@ -88,4 +88,34 @@ describe('Router y guarda de sesión', () => {
   it('con sesión, /eventos/:id/editar se abre (el evento lo comprueba la pantalla)', async () => {
     expect(await irA('/eventos/abc/editar', { conSesion: true, rol: 'dj' })).toBe('/eventos/abc/editar');
   });
+
+  it('con un DJ, /propuestas muestra la pantalla', async () => {
+    expect(await irA('/propuestas', { conSesion: true, rol: 'dj' })).toBe('/propuestas');
+  });
+
+  it('con un organizador, /propuestas muestra la pantalla', async () => {
+    expect(await irA('/propuestas', { conSesion: true, rol: 'organizador' })).toBe('/propuestas');
+  });
+
+  it('sin sesión, /propuestas redirige a /login', async () => {
+    expect(await irA('/propuestas', { conSesion: false })).toBe('/login');
+  });
+
+  it('con un DJ, /propuestas/nueva muestra el formulario', async () => {
+    expect(await irA('/propuestas/nueva', { conSesion: true, rol: 'dj' })).toBe('/propuestas/nueva');
+  });
+
+  it('con un organizador, /propuestas/nueva redirige a /propuestas', async () => {
+    expect(await irA('/propuestas/nueva', { conSesion: true, rol: 'organizador' })).toBe('/propuestas');
+  });
+
+  it('sin sesión, /propuestas/nueva redirige a /login', async () => {
+    expect(await irA('/propuestas/nueva', { conSesion: false })).toBe('/login');
+  });
+
+  it('con sesión, / redirige a /eventos y sin sesión a /login', async () => {
+    expect(await irA('/', { conSesion: true })).toBe('/eventos');
+    setActivePinia(createPinia());
+    expect(await irA('/', { conSesion: false })).toBe('/login');
+  });
 });

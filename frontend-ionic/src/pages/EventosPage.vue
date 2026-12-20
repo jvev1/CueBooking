@@ -77,19 +77,19 @@ import {
   IonToolbar,
   onIonViewDidEnter,
   onIonViewWillEnter,
-  useIonRouter,
 } from '@ionic/vue';
 import { add, logOutOutline } from 'ionicons/icons';
 import { nextTick, onMounted, ref, watch } from 'vue';
 
 import ItemEvento from '@/components/ItemEvento.vue';
+import { useCerrarSesion } from '@/composables/useCerrarSesion.js';
 import { useEventosStore } from '@/stores/eventos.js';
 import { useSesionStore } from '@/stores/sesion.js';
 import { mostrarError } from '@/utils/avisos.js';
 
 const sesion = useSesionStore();
 const eventos = useEventosStore();
-const router = useIonRouter();
+const cerrarSesion = useCerrarSesion();
 const contenido = ref(null);
 
 // El listado se queda en la pila al ir al detalle, así que no se vuelve a montar al volver:
@@ -127,19 +127,6 @@ async function llenarPantalla() {
 watch(() => eventos.eventos.length, llenarPantalla);
 // Si la carga terminó con la pantalla todavía oculta, se comprueba cuando ya se ve
 onIonViewDidEnter(llenarPantalla);
-
-async function cerrarSesion() {
-  try {
-    await sesion.logout();
-  } catch {
-    // Si falla el cierre, la sesión se mantiene y se sigue en el listado.
-    // Se usa un mensaje fijo porque el del navegador ("Failed to fetch") está en inglés.
-    mostrarError('No se ha podido cerrar la sesión');
-    return;
-  }
-  // Se reemplaza la pila: el botón atrás no vuelve al listado
-  router.navigate('/login', 'root', 'replace');
-}
 </script>
 
 <style scoped>
