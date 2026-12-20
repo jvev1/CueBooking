@@ -83,3 +83,76 @@ Poder ver el detalle de un evento, y que los organizadores puedan crear, editar 
    - router.spec.js: /eventos/nuevo con organizador, con DJ y sin sesión, y /eventos/:id/editar sin sesión
 9. Probar a mano en el navegador con el backend real, con el organizador y el DJ de prueba: crear (con errores de validación y bien), ver el detalle, editar (con y sin cambios, cambiando el estado, descartando cambios), eliminar (cancelando y confirmando), comprobar el listado al volver y los botones ocultos y las rutas con el DJ. Los fallos del backend se simulan interceptando las peticiones desde la consola, como en las iteraciones anteriores. Los eventos creados en las pruebas se borran al terminar.
 
+
+## TEST_PLAN
+
+| Caso | Resultado esperado | Resultado |
+|---|---|---|
+| Formatear el presupuesto | Importe en euros, por ejemplo "1.500 €", y "Sin indicar" si no tiene | Pendiente |
+| Cargar un evento | Guarda el evento y no hay error | Pendiente |
+| Mientras se carga el evento | `cargandoEvento` es verdadero hasta que responde | Pendiente |
+| Cargar un evento que no existe | Error "Evento no encontrado" y `evento` vacío | Pendiente |
+| Falla la carga del evento | Error "No se ha podido cargar el evento" | Pendiente |
+| Cargar otro evento mientras se carga uno | Solo se guarda el de la última petición | Pendiente |
+| Crear un evento | Llama al servicio, devuelve el evento y marca el listado como desactualizado | Pendiente |
+| Falla crear un evento | Lanza el error del servicio y no marca el listado | Pendiente |
+| Modificar un evento | Actualiza `evento` sin perder sus propuestas y marca el listado como desactualizado | Pendiente |
+| Falla modificar un evento | Lanza el error, `evento` no cambia y no marca el listado | Pendiente |
+| Eliminar un evento | Vacía `evento` y marca el listado como desactualizado | Pendiente |
+| Falla eliminar un evento | Lanza el error, `evento` no cambia y no marca el listado | Pendiente |
+| Cargar la primera página del listado | Quita la marca de listado desactualizado | Pendiente |
+| Formulario con todo vacío | Errores en título, fecha y ciudad, y no se devuelven datos | Pendiente |
+| Título o ciudad solo con espacios | Error de campo obligatorio | Pendiente |
+| Fecha pasada al crear | Error "La fecha del evento debe ser futura" | Pendiente |
+| Presupuesto negativo | Error "El presupuesto no puede ser negativo" | Pendiente |
+| Crear con solo los campos obligatorios | Datos con los opcionales a `null` y los textos sin espacios sobrantes | Pendiente |
+| Crear con todos los campos | Datos con la fecha en ISO y el presupuesto como número | Pendiente |
+| Editar sin cambiar la fecha de un evento pasado | No exige fecha futura | Pendiente |
+| Editar cambiando la fecha a una pasada | Error de fecha futura | Pendiente |
+| Editar cambiando un solo campo | Devuelve solo ese campo | Pendiente |
+| Editar sin cambiar nada | Devuelve un objeto vacío | Pendiente |
+| Editar cambiando el estado | Devuelve el nuevo estado | Pendiente |
+| Quitar un campo opcional al editar | Devuelve ese campo a `null` | Pendiente |
+| Detectar cambios sin guardar | `hayCambios` es falso al abrir y verdadero al cambiar un campo, y vuelve a falso si se deja como estaba | Pendiente |
+| Detectar cambios al crear | `hayCambios` es verdadero solo si se ha escrito algo | Pendiente |
+| Ir a /eventos/nuevo con un organizador | Se muestra el formulario | Pendiente |
+| Ir a /eventos/nuevo con un DJ | Redirige a /eventos | Pendiente |
+| Ir a /eventos/nuevo sin sesión | Redirige a /login | Pendiente |
+| Ir a /eventos/:id/editar sin sesión | Redirige a /login | Pendiente |
+| Ver el detalle de un evento (navegador) | Título, fecha, ciudad, lugar, género, presupuesto, descripción y estado, con "Sin indicar" en los que faltan | Pendiente |
+| Detalle mientras carga y con el evento sin cargar (navegador) | Indicador de carga y, con un id que no existe, "Evento no encontrado" con el botón atrás | Pendiente |
+| Fallo al cargar el detalle y "Reintentar" (navegador) | Mensaje de error y, al reintentar con red, se muestra el evento | Pendiente |
+| Botones de editar y eliminar con el organizador del evento (navegador) | Se ven los dos | Pendiente |
+| Botones con un DJ (navegador) | No se ven | Pendiente |
+| Botones con un organizador que no es el del evento (navegador, cambiando el `organizador_id` con una respuesta interceptada) | No se ven | Pendiente |
+| Botón "+" del listado con un organizador (navegador) | Se ve y abre el formulario de nuevo evento | Pendiente |
+| Botón "+" del listado con un DJ (navegador) | No se ve | Pendiente |
+| Tipos de campo del formulario (navegador, con las herramientas del navegador en modo móvil) | Presupuesto con `inputmode` decimal, género y estado con selector y fecha con selector de fecha y hora | Pendiente |
+| Intro en los campos de texto (navegador) | Pasa al campo siguiente | Pendiente |
+| Enviar el formulario de nuevo evento vacío (navegador) | Errores debajo de título, fecha y ciudad, y no se hace ninguna petición | Pendiente |
+| Crear un evento (navegador) | Botón "Guardar" cargando, toast "Evento creado" y se abre su detalle con los datos escritos | Pendiente |
+| Atrás desde el detalle del evento recién creado (navegador) | Lleva al listado, no al formulario | Pendiente |
+| Fallo al crear (navegador, petición interceptada) | Toast con el error y el formulario conserva lo escrito | Pendiente |
+| Listado después de crear (navegador) | Se recarga desde la primera página y el evento nuevo aparece en su sitio por fecha | Pendiente |
+| Abrir el formulario de editar (navegador) | Campos rellenos con los datos del evento y el campo estado | Pendiente |
+| Editar cambiando varios campos (navegador) | Toast "Evento actualizado", vuelve al detalle con los datos nuevos y solo se envían los campos cambiados | Pendiente |
+| Editar cambiando solo el estado de un evento ya pasado (navegador) | Se guarda sin pedir fecha futura | Pendiente |
+| Guardar al editar sin cambiar nada (navegador) | Vuelve al detalle sin hacer ninguna petición al backend | Pendiente |
+| Fallo al editar (navegador, petición interceptada) | Toast con el error y se queda en el formulario con lo escrito | Pendiente |
+| Atrás al editar con cambios, y "Seguir editando" (navegador) | Sale el alert "¿Descartar los cambios?" y, al elegir "Seguir editando", se queda con lo escrito | Pendiente |
+| Atrás al editar con cambios, y "Descartar" (navegador) | Vuelve al detalle con los datos de antes | Pendiente |
+| Atrás al editar sin cambios (navegador) | Vuelve directamente, sin alert | Pendiente |
+| Botón atrás del navegador al editar con cambios (navegador) | También sale el alert de descartar | Pendiente |
+| Atrás al crear con algo escrito (navegador) | Sale el alert de descartar | Pendiente |
+| Abrir /eventos/:id/editar con un evento que no existe (navegador) | No se abre el formulario | Pendiente |
+| Abrir /eventos/:id/editar de un evento ajeno (navegador) | Se lleva al detalle del evento | Pendiente |
+| Abrir /eventos/nuevo con el DJ escribiendo la ruta (navegador) | Se lleva al listado | Pendiente |
+| Eliminar y "Cancelar" (navegador) | Alert con el título del evento y, al cancelar, se sigue en el detalle sin cambios | Pendiente |
+| Eliminar y confirmar (navegador) | Toast "Evento eliminado" y vuelve al listado | Pendiente |
+| Atrás desde el listado tras eliminar (navegador) | No lleva al detalle del evento eliminado | Pendiente |
+| Listado después de eliminar (navegador) | Ya no aparece el evento eliminado | Pendiente |
+| Fallo al eliminar (navegador, petición interceptada) | Toast con el error y se sigue en el detalle | Pendiente |
+| Volver al listado sin haber hecho cambios (navegador) | Se queda como estaba, con sus páginas y su posición | Pendiente |
+| Volver al listado tras un cambio estando en la página 3 (navegador) | Se recarga desde el principio, con los 10 primeros eventos | Pendiente |
+| Crear con un DJ aunque se fuerce la petición (navegador, desde la consola) | El backend lo rechaza con "Solo los organizadores pueden crear eventos" | Pendiente |
+| Sesión: entrar, cerrar sesión y entrar con otro usuario (navegador) | Sigue funcionando como en la iteración 11 y el listado se recarga | Pendiente |
