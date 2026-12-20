@@ -15,8 +15,12 @@ function crearRouter() {
   return router;
 }
 
-async function irA(ruta, { conSesion }) {
-  if (conSesion) useSesionStore().usuario = { id: 'u1' };
+async function irA(ruta, { conSesion, rol = 'organizador' }) {
+  if (conSesion) {
+    const sesion = useSesionStore();
+    sesion.usuario = { id: 'u1' };
+    sesion.perfil = { rol };
+  }
   const router = crearRouter();
   await router.push(ruta);
   return router.currentRoute.value.path;
@@ -63,5 +67,25 @@ describe('Router y guarda de sesión', () => {
 
   it('una ruta que no existe sin sesión acaba en /login', async () => {
     expect(await irA('/no-existe', { conSesion: false })).toBe('/login');
+  });
+
+  it('con un organizador, /eventos/nuevo muestra el formulario', async () => {
+    expect(await irA('/eventos/nuevo', { conSesion: true, rol: 'organizador' })).toBe('/eventos/nuevo');
+  });
+
+  it('con un DJ, /eventos/nuevo redirige a /eventos', async () => {
+    expect(await irA('/eventos/nuevo', { conSesion: true, rol: 'dj' })).toBe('/eventos');
+  });
+
+  it('sin sesión, /eventos/nuevo redirige a /login', async () => {
+    expect(await irA('/eventos/nuevo', { conSesion: false })).toBe('/login');
+  });
+
+  it('sin sesión, /eventos/:id/editar redirige a /login', async () => {
+    expect(await irA('/eventos/abc/editar', { conSesion: false })).toBe('/login');
+  });
+
+  it('con sesión, /eventos/:id/editar se abre (el evento lo comprueba la pantalla)', async () => {
+    expect(await irA('/eventos/abc/editar', { conSesion: true, rol: 'dj' })).toBe('/eventos/abc/editar');
   });
 });

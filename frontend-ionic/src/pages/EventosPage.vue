@@ -44,7 +44,15 @@
           <ion-button size="small" @click="eventos.cargarMas()">Reintentar</ion-button>
         </div>
         <p v-else-if="eventos.eventos.length > 0 && !eventos.hayMas" class="final">No hay más eventos</p>
+        <!-- Para que el botón flotante no tape el final de la lista -->
+        <div v-if="sesion.esOrganizador" class="hueco" />
       </template>
+
+      <ion-fab v-if="sesion.esOrganizador" slot="fixed" vertical="bottom" horizontal="end">
+        <ion-fab-button aria-label="Nuevo evento" router-link="/eventos/nuevo">
+          <ion-icon :icon="add" />
+        </ion-fab-button>
+      </ion-fab>
     </ion-content>
   </ion-page>
 </template>
@@ -54,6 +62,8 @@ import {
   IonButton,
   IonButtons,
   IonContent,
+  IonFab,
+  IonFabButton,
   IonHeader,
   IonIcon,
   IonInfiniteScroll,
@@ -65,9 +75,11 @@ import {
   IonSpinner,
   IonTitle,
   IonToolbar,
+  onIonViewDidEnter,
+  onIonViewWillEnter,
   useIonRouter,
 } from '@ionic/vue';
-import { logOutOutline } from 'ionicons/icons';
+import { add, logOutOutline } from 'ionicons/icons';
 import { nextTick, onMounted, ref, watch } from 'vue';
 
 import ItemEvento from '@/components/ItemEvento.vue';
@@ -84,6 +96,14 @@ const contenido = ref(null);
 // solo se carga al entrar en la pantalla (también al iniciar sesión otra vez).
 onMounted(() => eventos.cargarPrimera());
 
+// Al volver de crear, editar o eliminar un evento, el listado que había en la pila está desactualizado:
+// se carga otra vez desde la primera página. Si no ha habido cambios, se queda como estaba.
+onIonViewWillEnter(() => {
+  if (!eventos.listadoDesactualizado) return;
+  eventos.cargarPrimera();
+  contenido.value?.$el.scrollToTop(0);
+});
+
 async function cargarMas(evento) {
   await eventos.cargarMas();
   evento.target.complete();
@@ -97,14 +117,16 @@ async function actualizar(evento) {
 
 // El scroll infinito solo salta al desplazarse. Si los eventos cargados no llenan la pantalla
 // (por ejemplo, en un móvil alto) no habría scroll y no se cargarían más, así que se piden hasta llenarla.
-watch(
-  () => eventos.eventos.length,
-  async () => {
-    await nextTick();
-    const zona = await contenido.value?.$el.getScrollElement();
-    if (zona && zona.scrollHeight <= zona.clientHeight && eventos.hayMas && !eventos.errorMas) eventos.cargarMas();
-  },
-);
+async function llenarPantalla() {
+  await nextTick();
+  const zona = await contenido.value?.$el.getScrollElement();
+  // clientHeight 0 es que la pantalla no se está mostrando (por ejemplo, mientras entra): no se puede saber si llena
+  if (!zona || zona.clientHeight === 0) return;
+  if (zona.scrollHeight <= zona.clientHeight && eventos.hayMas && !eventos.errorMas) eventos.cargarMas();
+}
+watch(() => eventos.eventos.length, llenarPantalla);
+// Si la carga terminó con la pantalla todavía oculta, se comprueba cuando ya se ve
+onIonViewDidEnter(llenarPantalla);
 
 async function cerrarSesion() {
   try {
@@ -134,6 +156,9 @@ async function cerrarSesion() {
   gap: 12px;
   padding: 48px 16px;
   text-align: center;
+}
+.hueco {
+  height: 72px;
 }
 .final {
   padding: 16px;
