@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from '@ionic/vue-router';
 
 import { useSesionStore } from '@/stores/sesion.js';
+import DetalleEventoPage from '@/pages/DetalleEventoPage.vue';
 import EventosPage from '@/pages/EventosPage.vue';
 import LoginPage from '@/pages/LoginPage.vue';
 
@@ -9,6 +10,7 @@ export const routes = [
   { path: '/login', name: 'login', component: LoginPage },
   // Las rutas con meta.privada solo se abren con la sesión iniciada
   { path: '/eventos', name: 'eventos', component: EventosPage, meta: { privada: true } },
+  { path: '/eventos/:id', name: 'detalle-evento', component: DetalleEventoPage, meta: { privada: true } },
   // Cualquier ruta que no existe lleva a /, que redirige según haya sesión o no
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ];

@@ -41,6 +41,14 @@ describe('Router y guarda de sesión', () => {
     expect(await irA('/login', { conSesion: true })).toBe('/eventos');
   });
 
+  it('sin sesión, /eventos/:id redirige a /login', async () => {
+    expect(await irA('/eventos/abc', { conSesion: false })).toBe('/login');
+  });
+
+  it('con sesión, /eventos/:id muestra el detalle', async () => {
+    expect(await irA('/eventos/abc', { conSesion: true })).toBe('/eventos/abc');
+  });
+
   it('con sesión, / redirige a /eventos', async () => {
     expect(await irA('/', { conSesion: true })).toBe('/eventos');
   });
