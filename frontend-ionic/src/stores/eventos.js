@@ -1,14 +1,26 @@
 import { defineStore } from 'pinia';
 
-import { buscarEventos } from '@backend/services/eventos.js';
+import {
+  buscarEventos,
+  crearEvento,
+  eliminarEvento,
+  modificarEvento,
+  obtenerEvento,
+} from '@backend/services/eventos.js';
 
 export const TAMANO_PAGINA = 10;
 
 const ERROR_CARGA = 'No se han podido cargar los eventos';
+const ERROR_EVENTO = 'No se ha podido cargar el evento';
+const NO_ENCONTRADO = 'Evento no encontrado';
+// Un id que no tiene forma de uuid no puede existir (y Postgres daría un error de formato)
+const ES_UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // Número de la última petición. Si llega una respuesta de una petición anterior (por ejemplo,
 // al actualizar mientras se cargaba otra página), se ignora: solo vale la de la última.
 let ultimaPeticion = 0;
+// Lo mismo para el evento del detalle
+let ultimaPeticionEvento = 0;
 
 /**
  * Estado compartido del listado de eventos. A diferencia del de frontend-vue, que guarda
@@ -28,7 +40,13 @@ export const useEventosStore = defineStore('eventos', {
     cargandoMas: false,
     refrescando: false,
     error: null,
-    errorMas: false
+    errorMas: false,
+    // Evento del detalle y de la edición (con sus propuestas)
+    evento: null,
+    cargandoEvento: false,
+    errorEvento: null,
+    // Se activa al crear, modificar o eliminar un evento: el listado se vuelve a cargar al mostrarse
+    listadoDesactualizado: false
   }),
 
   getters: {
@@ -39,6 +57,7 @@ export const useEventosStore = defineStore('eventos', {
     /** Carga inicial y "Reintentar" del error de la carga inicial: empieza el listado de cero. */
     async cargarPrimera() {
       const peticion = ++ultimaPeticion;
+      this.listadoDesactualizado = false;
       this.eventos = [];
       this.total = 0;
       this.pagina = 0;
@@ -100,6 +119,7 @@ export const useEventosStore = defineStore('eventos', {
      */
     async actualizar() {
       const peticion = ++ultimaPeticion;
+      this.listadoDesactualizado = false;
       this.refrescando = true;
       // Se descarta la carga de una página adicional que estuviera en curso
       this.cargandoMas = false;
@@ -126,6 +146,53 @@ export const useEventosStore = defineStore('eventos', {
           this.cargado = true;
         }
       }
+    },
+
+    /** Carga el evento del detalle. Si no existe, errorEvento es "Evento no encontrado". */
+    async cargarEvento(id) {
+      const peticion = ++ultimaPeticionEvento;
+      this.evento = null;
+      this.errorEvento = null;
+
+      if (!ES_UUID.test(id)) {
+        this.errorEvento = NO_ENCONTRADO;
+        this.cargandoEvento = false;
+        return;
+      }
+
+      this.cargandoEvento = true;
+      try {
+        const evento = await obtenerEvento(id);
+        if (peticion !== ultimaPeticionEvento) return;
+        this.evento = evento;
+      } catch (error) {
+        if (peticion !== ultimaPeticionEvento) return;
+        this.errorEvento = error.message === NO_ENCONTRADO ? NO_ENCONTRADO : ERROR_EVENTO;
+      } finally {
+        if (peticion === ultimaPeticionEvento) this.cargandoEvento = false;
+      }
+    },
+
+    // Crear, modificar y eliminar lanzan el error del servicio para que la pantalla muestre su mensaje.
+    // Solo si van bien se marca el listado como desactualizado.
+
+    async crearEvento(datos) {
+      const creado = await crearEvento(datos);
+      this.listadoDesactualizado = true;
+      return creado;
+    },
+
+    async modificarEvento(id, datos) {
+      const modificado = await modificarEvento(id, datos);
+      if (this.evento?.id === id) this.evento = { ...modificado, propuestas: this.evento.propuestas };
+      this.listadoDesactualizado = true;
+      return modificado;
+    },
+
+    async eliminarEvento(id) {
+      await eliminarEvento(id);
+      if (this.evento?.id === id) this.evento = null;
+      this.listadoDesactualizado = true;
     }
   }
 });

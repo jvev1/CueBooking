@@ -1,9 +1,21 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createPinia, setActivePinia } from 'pinia';
 
-vi.mock('@backend/services/eventos.js', () => ({ buscarEventos: vi.fn() }));
+vi.mock('@backend/services/eventos.js', () => ({
+  buscarEventos: vi.fn(),
+  crearEvento: vi.fn(),
+  eliminarEvento: vi.fn(),
+  modificarEvento: vi.fn(),
+  obtenerEvento: vi.fn()
+}));
 
-import { buscarEventos } from '@backend/services/eventos.js';
+import {
+  buscarEventos,
+  crearEvento,
+  eliminarEvento,
+  modificarEvento,
+  obtenerEvento
+} from '@backend/services/eventos.js';
 import { useEventosStore } from '@/stores/eventos.js';
 
 // Eventos con ids del desde al hasta (ambos incluidos)
@@ -323,5 +335,166 @@ describe('Store de eventos', () => {
     expect(store.eventos.map((e) => e.id)).toEqual(eventos(101, 105).map((e) => e.id));
     expect(store.total).toBe(5);
     expect(store.cargando).toBe(false);
+  });
+
+  describe('evento del detalle', () => {
+    const ID = '11111111-1111-4111-8111-111111111111';
+    const OTRO_ID = '22222222-2222-4222-8222-222222222222';
+
+    it('cargarEvento guarda el evento y no hay error', async () => {
+      obtenerEvento.mockResolvedValue({ id: ID, titulo: 'Noche', propuestas: [] });
+      const store = useEventosStore();
+
+      await store.cargarEvento(ID);
+
+      expect(obtenerEvento).toHaveBeenCalledWith(ID);
+      expect(store.evento.titulo).toBe('Noche');
+      expect(store.errorEvento).toBeNull();
+      expect(store.cargandoEvento).toBe(false);
+    });
+
+    it('mientras se carga el evento, cargandoEvento es verdadero', async () => {
+      const carga = pendiente();
+      obtenerEvento.mockReturnValue(carga.promesa);
+      const store = useEventosStore();
+
+      const promesa = store.cargarEvento(ID);
+      expect(store.cargandoEvento).toBe(true);
+      carga.resolver({ id: ID });
+      await promesa;
+
+      expect(store.cargandoEvento).toBe(false);
+    });
+
+    it('si el evento no existe, el error es "Evento no encontrado" y no hay evento', async () => {
+      obtenerEvento.mockRejectedValue(new Error('Evento no encontrado'));
+      const store = useEventosStore();
+
+      await store.cargarEvento(ID);
+
+      expect(store.errorEvento).toBe('Evento no encontrado');
+      expect(store.evento).toBeNull();
+    });
+
+    it('un id que no es un uuid es "Evento no encontrado" sin pedir nada', async () => {
+      const store = useEventosStore();
+
+      await store.cargarEvento('abc');
+
+      expect(obtenerEvento).not.toHaveBeenCalled();
+      expect(store.errorEvento).toBe('Evento no encontrado');
+      expect(store.cargandoEvento).toBe(false);
+    });
+
+    it('si falla la carga, el error es "No se ha podido cargar el evento"', async () => {
+      obtenerEvento.mockRejectedValue(new Error('Failed to fetch'));
+      const store = useEventosStore();
+
+      await store.cargarEvento(ID);
+
+      expect(store.errorEvento).toBe('No se ha podido cargar el evento');
+      expect(store.cargandoEvento).toBe(false);
+    });
+
+    it('si se carga otro evento mientras se carga uno, solo vale el de la última petición', async () => {
+      const primera = pendiente();
+      obtenerEvento.mockReturnValueOnce(primera.promesa).mockResolvedValueOnce({ id: OTRO_ID });
+      const store = useEventosStore();
+
+      const cargaA = store.cargarEvento(ID);
+      await store.cargarEvento(OTRO_ID);
+      primera.resolver({ id: ID });
+      await cargaA;
+
+      expect(store.evento.id).toBe(OTRO_ID);
+      expect(store.cargandoEvento).toBe(false);
+    });
+  });
+
+  describe('crear, modificar y eliminar', () => {
+    const ID = '11111111-1111-4111-8111-111111111111';
+
+    it('crear llama al servicio, devuelve el evento y marca el listado como desactualizado', async () => {
+      crearEvento.mockResolvedValue({ id: ID, titulo: 'Nuevo' });
+      const store = useEventosStore();
+
+      const creado = await store.crearEvento({ titulo: 'Nuevo' });
+
+      expect(crearEvento).toHaveBeenCalledWith({ titulo: 'Nuevo' });
+      expect(creado.id).toBe(ID);
+      expect(store.listadoDesactualizado).toBe(true);
+    });
+
+    it('si falla crear, lanza el error del servicio y no marca el listado', async () => {
+      crearEvento.mockRejectedValue(new Error('Solo los organizadores pueden crear eventos'));
+      const store = useEventosStore();
+
+      await expect(store.crearEvento({})).rejects.toThrow('Solo los organizadores pueden crear eventos');
+      expect(store.listadoDesactualizado).toBe(false);
+    });
+
+    it('modificar actualiza el evento del detalle sin perder sus propuestas y marca el listado', async () => {
+      const store = useEventosStore();
+      store.evento = { id: ID, titulo: 'Antes', propuestas: [{ id: 'p1' }] };
+      modificarEvento.mockResolvedValue({ id: ID, titulo: 'Después' });
+
+      await store.modificarEvento(ID, { titulo: 'Después' });
+
+      expect(modificarEvento).toHaveBeenCalledWith(ID, { titulo: 'Después' });
+      expect(store.evento).toEqual({ id: ID, titulo: 'Después', propuestas: [{ id: 'p1' }] });
+      expect(store.listadoDesactualizado).toBe(true);
+    });
+
+    it('si falla modificar, lanza el error, el evento no cambia y no marca el listado', async () => {
+      const store = useEventosStore();
+      store.evento = { id: ID, titulo: 'Antes', propuestas: [] };
+      modificarEvento.mockRejectedValue(new Error('Evento no encontrado o no tienes permiso para modificarlo'));
+
+      await expect(store.modificarEvento(ID, { titulo: 'Después' })).rejects.toThrow('no tienes permiso');
+      expect(store.evento.titulo).toBe('Antes');
+      expect(store.listadoDesactualizado).toBe(false);
+    });
+
+    it('eliminar vacía el evento del detalle y marca el listado como desactualizado', async () => {
+      const store = useEventosStore();
+      store.evento = { id: ID, titulo: 'Evento' };
+      eliminarEvento.mockResolvedValue();
+
+      await store.eliminarEvento(ID);
+
+      expect(eliminarEvento).toHaveBeenCalledWith(ID);
+      expect(store.evento).toBeNull();
+      expect(store.listadoDesactualizado).toBe(true);
+    });
+
+    it('si falla eliminar, lanza el error, el evento no cambia y no marca el listado', async () => {
+      const store = useEventosStore();
+      store.evento = { id: ID, titulo: 'Evento' };
+      eliminarEvento.mockRejectedValue(new Error('Evento no encontrado o no tienes permiso para eliminarlo'));
+
+      await expect(store.eliminarEvento(ID)).rejects.toThrow('no tienes permiso');
+      expect(store.evento.titulo).toBe('Evento');
+      expect(store.listadoDesactualizado).toBe(false);
+    });
+
+    it('cargar la primera página del listado quita la marca de desactualizado', async () => {
+      buscarEventos.mockResolvedValue(pagina(1));
+      const store = useEventosStore();
+      store.listadoDesactualizado = true;
+
+      await store.cargarPrimera();
+
+      expect(store.listadoDesactualizado).toBe(false);
+    });
+
+    it('actualizar (pull to refresh) también quita la marca', async () => {
+      buscarEventos.mockResolvedValue(pagina(1));
+      const store = useEventosStore();
+      store.listadoDesactualizado = true;
+
+      await store.actualizar();
+
+      expect(store.listadoDesactualizado).toBe(false);
+    });
   });
 });
