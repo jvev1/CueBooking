@@ -1,11 +1,44 @@
 import legacy from '@vitejs/plugin-legacy';
 import vue from '@vitejs/plugin-vue';
 import path from 'path';
+import { VitePWA } from 'vite-plugin-pwa';
 import { defineConfig } from 'vitest/config';
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [vue(), legacy()],
+  plugins: [
+    vue(),
+    legacy(),
+    VitePWA({
+      // La app nueva se descarga sola y se usa la siguiente vez que se abre
+      registerType: 'autoUpdate',
+      includeAssets: ['favicon.ico', 'favicon.png', 'apple-touch-icon-180x180.png'],
+      manifest: {
+        name: 'CueBooking',
+        short_name: 'CueBooking',
+        description: 'Reserva de DJs para eventos',
+        lang: 'es',
+        display: 'standalone',
+        start_url: '/',
+        scope: '/',
+        theme_color: '#0054e9',
+        background_color: '#ffffff',
+        icons: [
+          { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
+          { src: 'maskable-icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+      },
+      workbox: {
+        // Solo los archivos de la app. Los chunks de plugin-legacy no hacen falta con service worker
+        globPatterns: ['**/*.{js,css,html,png,svg,ico}'],
+        globIgnores: ['**/*-legacy-*.js', '**/polyfills-legacy-*.js'],
+        // Las rutas de la app (/eventos, /propuestas...) se abren con el index.html
+        navigateFallback: 'index.html',
+        // Sin runtimeCaching: las peticiones a Supabase siempre van a la red
+      },
+    }),
+  ],
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, './src'),
