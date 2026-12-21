@@ -12,6 +12,8 @@ export default defineConfig({
     VitePWA({
       // La app nueva se descarga sola y se usa la siguiente vez que se abre
       registerType: 'autoUpdate',
+      // El registro se hace a mano en main.js: en la app nativa de Capacitor no se registra
+      injectRegister: false,
       includeAssets: ['favicon.ico', 'favicon.png', 'apple-touch-icon-180x180.png'],
       manifest: {
         name: 'CueBooking',

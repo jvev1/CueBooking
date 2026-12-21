@@ -1,5 +1,7 @@
+import { Capacitor } from '@capacitor/core';
 import { IonicVue } from '@ionic/vue';
 import { createPinia } from 'pinia';
+import { registerSW } from 'virtual:pwa-register';
 import { createApp } from 'vue';
 
 import App from './App.vue';
@@ -52,3 +54,9 @@ try {
 app.use(router);
 await router.isReady();
 app.mount('#app');
+
+// El service worker es de la PWA. En la app nativa no se registra: la app ya está dentro del dispositivo
+// y guardaría en la caché versiones antiguas de los archivos.
+if (!Capacitor.isNativePlatform()) {
+  registerSW({ immediate: true });
+}
