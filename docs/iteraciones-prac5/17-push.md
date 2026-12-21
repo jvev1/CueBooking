@@ -79,3 +79,59 @@ Avisar al organizador con una notificación push cuando un DJ envía una propues
 9. Probar en el navegador con `npm run build` y `npm run preview` (el service worker no existe en `dev`), con el usuario organizador de prueba: el interruptor se activa, se pide el permiso y aparece la fila en `push_suscripciones`; al desactivarlo y al cerrar sesión se borra; el DJ de prueba envía una propuesta y llega la notificación; al tocarla se abre el detalle del evento; con el permiso bloqueado sale el aviso.
 10. Probar en el emulador Android (Pixel 7) con la PWA desplegada en Netlify, con la app cerrada: activar los avisos y conceder el permiso, cerrar la app, enviar una propuesta como DJ (desde el navegador del ordenador), y comprobar que llega la notificación y que al tocarla se abre el detalle. Comprobar también el bloqueo del permiso, el cierre de sesión y que la app de Capacitor no muestra el interruptor. Grabar el vídeo.
 
+
+## TEST_PLAN
+
+| Caso | Resultado esperado | Resultado |
+|---|---|---|
+| Migración: tabla `push_suscripciones` | Existe con `endpoint` único, `user_id` con borrado en cascada y RLS activado | Pendiente |
+| RLS: usuario ajeno | Un usuario no ve ni borra las suscripciones de otro | Pendiente |
+| Servicio: guardar suscripción | Hace `upsert` por `endpoint` con el usuario de la sesión | Pendiente |
+| Servicio: la suscripción pasa a otro usuario | Guardar el mismo `endpoint` con otro usuario no crea una fila nueva y cambia el `user_id` | Pendiente |
+| Servicio: sin sesión | Guardar sin usuario lanza un error comprensible | Pendiente |
+| Servicio: error de la base de datos | Lanza un error con mensaje de la app, no el del navegador | Pendiente |
+| Servicio: borrar suscripción | Borra la fila de ese `endpoint` | Pendiente |
+| Edge Function: cabecera secreta incorrecta o ausente | Responde 401 y no envía nada | Pendiente |
+| Edge Function: propuesta nueva con suscripciones | Envía un push a cada suscripción del organizador del evento, y no a las de otros usuarios | Pendiente |
+| Edge Function: contenido del push | Título "Nueva propuesta", texto con el nombre del DJ y el título del evento, y la url `/eventos/<id>` | Pendiente |
+| Edge Function: organizador sin suscripciones | Responde 200 y no envía nada | Pendiente |
+| Edge Function: suscripción caducada (404 o 410) | La borra de la tabla y sigue con las demás | Pendiente |
+| Edge Function: falla el envío a una suscripción | Lo registra en el log y envía a las demás | Pendiente |
+| Webhook: INSERT en `propuestas` | Una propuesta enviada por un DJ dispara la función | Pendiente |
+| Service worker: build | El build genera `sw.js`, el manifest y la precaché sin los chunks legacy | Pendiente |
+| Service worker: lo de la it15 | La app sigue abriéndose sin conexión y el aviso de sin conexión sigue funcionando | Pendiente |
+| Service worker: evento `push` | Muestra la notificación con el título, el texto, el icono de la PWA y la url en `data` | Pendiente |
+| Service worker: `push` sin datos o con JSON incorrecto | No lanza error y muestra una notificación genérica | Pendiente |
+| Service worker: `notificationclick` con la app abierta | Cierra la notificación y enfoca la ventana existente en la url | Pendiente |
+| Service worker: `notificationclick` con la app cerrada | Abre una ventana nueva en la url | Pendiente |
+| usePush: navegador sin Push API | `soportado` es falso | Pendiente |
+| usePush: app nativa de Capacitor | `soportado` es falso | Pendiente |
+| usePush: activar con permiso concedido | Suscribe con la clave pública, guarda la suscripción y `activo` es verdadero | Pendiente |
+| usePush: permiso denegado en la petición | No guarda nada, `bloqueado` es verdadero y avisa "Has bloqueado las notificaciones. Actívalas en los ajustes del navegador" | Pendiente |
+| usePush: permiso ya bloqueado | No vuelve a pedirlo, `bloqueado` es verdadero y avisa | Pendiente |
+| usePush: sin conexión | Avisa "Sin conexión. No se pueden cambiar los avisos" y no cambia nada | Pendiente |
+| usePush: falla guardar la suscripción | Anula la suscripción del navegador, `activo` sigue falso y avisa | Pendiente |
+| usePush: desactivar | Borra la suscripción de la base de datos y del navegador y `activo` es falso | Pendiente |
+| usePush: `cambiando` | Es verdadero mientras activa o desactiva y falso al terminar, con éxito o con error | Pendiente |
+| usePush: `comprobar` | `activo` es verdadero solo con permiso concedido y suscripción del navegador | Pendiente |
+| usePush: `quitarSuscripcion` | Borra y anula la suscripción sin lanzar nunca un error | Pendiente |
+| Propuestas (componente): organizador con soporte | Sale el interruptor "Avisos de nuevas propuestas" con su explicación | Pendiente |
+| Propuestas (componente): DJ | No sale el interruptor | Pendiente |
+| Propuestas (componente): sin soporte | No sale el interruptor ni ningún error | Pendiente |
+| Propuestas (componente): estado | El interruptor refleja `activo`, y está desactivado si `cambiando` o `bloqueado` | Pendiente |
+| Cerrar sesión: borra la suscripción | Llama a `quitarSuscripcion` antes de `logout` | Pendiente |
+| Cerrar sesión: falla el borrado | La sesión se cierra igualmente | Pendiente |
+| Lint, tests y build | `npm run lint`, `npm run test:unit` y `npm run build` sin errores; los tests de servicios en `tests/suscripciones.test.js` | Pendiente |
+| Navegador (preview): activar | Se pide el permiso solo al activar el interruptor, no al abrir la app ni al iniciar sesión, y aparece la fila en `push_suscripciones` | Pendiente |
+| Navegador (preview): notificación | Con el organizador suscrito, una propuesta de un DJ de prueba genera la notificación con el contenido esperado | Pendiente |
+| Navegador (preview): tocar la notificación | Abre el detalle del evento de la propuesta | Pendiente |
+| Navegador (preview): desactivar y cerrar sesión | Desactivar y cerrar sesión borran la fila de `push_suscripciones` | Pendiente |
+| Navegador (preview): permiso bloqueado | El interruptor queda desactivado con el aviso y no se guarda nada | Pendiente |
+| Navegador (preview): el DJ no recibe nada | El DJ que envía la propuesta no recibe ninguna notificación | Pendiente |
+| Emulador: activar los avisos | En la PWA de Netlify, el organizador activa el interruptor y concede el permiso de Android | Pendiente |
+| Emulador: notificación con la app cerrada | Con la app cerrada, llega la notificación al enviarse una propuesta | Pendiente |
+| Emulador: tocar la notificación | Abre la app en el detalle del evento | Pendiente |
+| Emulador: permiso bloqueado | Con el permiso bloqueado en los ajustes, sale el aviso y no se guarda nada | Pendiente |
+| Emulador: cerrar sesión | Tras cerrar sesión ya no llegan notificaciones a ese dispositivo | Pendiente |
+| Emulador: app de Capacitor | No sale el interruptor | Pendiente |
+| Datos de prueba | Las propuestas y suscripciones creadas en las pruebas se borran al terminar | Pendiente |
