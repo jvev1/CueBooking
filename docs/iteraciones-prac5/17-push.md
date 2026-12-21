@@ -40,3 +40,42 @@ Avisar al organizador con una notificación push cuando un DJ envía una propues
 - Push nativo con Firebase Cloud Messaging en la app de Capacitor, e iOS.
 - Elegir qué eventos avisan, historial de notificaciones o horarios de silencio.
 - Reintentos de envío o colas: si el servicio push falla, no se reenvía.
+
+## PLAN
+
+1. Backend, migración `supabase/migrations/20261221_04_push_suscripciones.sql`: tabla `push_suscripciones` (`id`, `user_id` referencia a `perfiles` con borrado en cascada, `endpoint` único, `p256dh`, `auth`, `creado_en`), RLS activado y políticas para que cada usuario vea, inserte, actualice y borre solo sus filas. Se aplica en el SQL Editor de Supabase.
+2. Servicio `src/services/suscripciones.js` con `guardarSuscripcion(suscripcion)` (`upsert` por `endpoint` con el usuario de la sesión, para que una suscripción pase al usuario nuevo) y `borrarSuscripcion(endpoint)`. Los errores se traducen como en el resto de servicios. Tests en `tests/suscripciones.test.js`, con el cliente de Supabase simulado.
+3. Edge Function `supabase/functions/notificar-propuesta/index.ts`:
+   - comprueba la cabecera secreta del webhook y responde 401 si no coincide
+   - del registro nuevo de `propuestas` saca el evento y el DJ, y con la clave de servicio lee el título del evento, su organizador y el nombre del DJ
+   - lee las suscripciones del organizador y envía a cada una un push con `web-push` (VAPID) con `{ titulo, cuerpo, url: '/eventos/<id>' }`
+   - si el servicio push responde 404 o 410, borra esa suscripción
+   - si falla otro envío, lo registra en el log y sigue con las demás
+   - responde 200 aunque no haya suscripciones
+4. Claves y despliegue (a mano, con la CLI de Supabase y el panel):
+   - generar las claves VAPID con `npx web-push generate-vapid-keys`
+   - secretos de la función: `VAPID_PRIVATE_KEY`, `VAPID_PUBLIC_KEY`, `VAPID_SUBJECT` y `WEBHOOK_SECRET`
+   - `supabase functions deploy notificar-propuesta`
+   - Database Webhook en INSERT de `propuestas` hacia la función, con la cabecera `x-webhook-secret`
+   - `VITE_VAPID_PUBLIC_KEY` en `frontend-ionic/.env.local` y en el panel de Netlify
+5. Service worker propio: en vite.config.js, `VitePWA` con `strategies: 'injectManifest'`, `srcDir: 'src'` y `filename: 'sw.js'`. En `src/sw.js`:
+   - `precacheAndRoute(self.__WB_MANIFEST)`, `cleanupOutdatedCaches` y `NavigationRoute` hacia `index.html`, para mantener lo de la it15 (con `globIgnores` de los chunks legacy)
+   - `skipWaiting` y `clientsClaim`, para seguir con `autoUpdate`
+   - `push`: lee el JSON y muestra la notificación con `showNotification`, con el icono de la PWA y la url en `data`
+   - `notificationclick`: cierra la notificación y enfoca una ventana abierta de la app (navegando a la url) o abre una nueva
+   - se comprueba que el build sigue generando el manifest y la precaché, y que el aviso sin conexión de la it15 sigue funcionando
+6. Composable `src/composables/usePush.js`:
+   - `soportado` (hay `serviceWorker`, `PushManager` y `Notification`, y no es `Capacitor.isNativePlatform()`), `activo`, `bloqueado` y `cambiando` (refs)
+   - `comprobar()`: mira `Notification.permission` y si el navegador tiene una suscripción guardada para este usuario
+   - `activar()`: sin conexión avisa "Sin conexión. No se pueden cambiar los avisos"; pide el permiso con `Notification.requestPermission()` (si no se concede, `bloqueado` y el aviso de bloqueo); suscribe con `pushManager.subscribe` y la clave pública, y guarda la suscripción con el servicio. Si falla guardar, anula la suscripción del navegador y avisa
+   - `desactivar()`: borra de la base de datos y luego `unsubscribe()`
+   - `quitarSuscripcion()`: lo usa el cierre de sesión; borra y anula sin lanzar errores
+7. Interfaz: en `PropuestasPage.vue`, solo para el organizador y solo si `soportado`, una `ion-item` con un `ion-toggle` "Avisos de nuevas propuestas" y una nota con la explicación, arriba del listado. El interruptor está desactivado mientras `cambiando` o si está bloqueado, y muestra el aviso de bloqueo en ese caso. `useCerrarSesion` llama a `quitarSuscripcion()` antes de `sesion.logout()`, sin esperar más de lo necesario y sin detener el cierre si falla.
+8. Tests con Vitest:
+   - usePush.spec.js: no soportado (sin PushManager y en nativo), activar con permiso, permiso denegado, permiso ya bloqueado, sin conexión, falla guardar (se anula la suscripción), desactivar, y `quitarSuscripcion` sin lanzar errores
+   - PropuestasPage.spec.js: el interruptor sale solo al organizador y solo si hay soporte, y refleja el estado
+   - useCerrarSesion: borra la suscripción antes de salir y sale aunque falle
+   - sw.spec.js: los manejadores de `push` y `notificationclick` con el scope del service worker simulado
+9. Probar en el navegador con `npm run build` y `npm run preview` (el service worker no existe en `dev`), con el usuario organizador de prueba: el interruptor se activa, se pide el permiso y aparece la fila en `push_suscripciones`; al desactivarlo y al cerrar sesión se borra; el DJ de prueba envía una propuesta y llega la notificación; al tocarla se abre el detalle del evento; con el permiso bloqueado sale el aviso.
+10. Probar en el emulador Android (Pixel 7) con la PWA desplegada en Netlify, con la app cerrada: activar los avisos y conceder el permiso, cerrar la app, enviar una propuesta como DJ (desde el navegador del ordenador), y comprobar que llega la notificación y que al tocarla se abre el detalle. Comprobar también el bloqueo del permiso, el cierre de sesión y que la app de Capacitor no muestra el interruptor. Grabar el vídeo.
+
