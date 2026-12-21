@@ -5,6 +5,10 @@
 - Claude Code (modelo Claude Opus 5.5)
 
 ## Uso principal
+- Práctica 5 (iteraciones 11 a 17): frontend con Ionic para Vue, listado y detalle de eventos, pestañas con propuestas, PWA, app Android con Capacitor y notificaciones push.
+- Configuración de vite-plugin-pwa, del service worker con push (`injectManifest`) y de Capacitor con el plugin de geolocalización.
+- Migración y función SQL de las suscripciones push, y la Edge Function de Supabase que envía el aviso.
+- Ayuda con los comandos para desplegar la función, guardar los secretos y crear el webhook, y con las pruebas en el navegador y en el emulador de Android.
 
 - Planificación de las iteraciones y del trabajo: ayuda con el PLAN y el TEST_PLAN de cada iteración a partir del SPEC.
 - Creación del esqueleto del proyecto.
@@ -15,6 +19,13 @@
 - Explicar decisiones de la IA que no se entendían.
 
 ## Partes modificadas manualmente
+- Práctica 5: la suscripción push no se guarda con un upsert directo, sino con la función `guardar_suscripcion` (`security definer`), porque RLS no deja que una suscripción pase a otro usuario en el mismo dispositivo.
+- El interruptor de avisos se sacó a un componente (`AvisosPush.vue`) y se muestra aunque el organizador no tenga propuestas.
+- El service worker no se registra dentro de la app de Capacitor, solo en la web.
+- La ubicación tarda en el emulador, así que se añadió un segundo intento con el GPS cuando falla la aproximada.
+- El webhook de Supabase se creó a mano en el panel y la función se protege con una cabecera secreta.
+- Las pruebas de push se hicieron con el build en `localhost` (`adb reverse`), no en Netlify, para no escribir las credenciales de prueba en el sitio desplegado.
+- Se quitaron del TEST_PLAN de la it17 los casos que no se llegaron a probar, para que cada `OK` sea real.
 
 - Configuración de Supabase.
 - Revisión del alcance de las iteraciones para que no se añadieran funcionalidades fuera de lo necesario.
@@ -30,6 +41,9 @@
 - Los calendarios no dejan elegir fechas pasadas al crear un evento, ni un "hasta" anterior a "desde" en la búsqueda.
 
 ## Problemas encontrados con la IA
+- En la práctica 5 daba por probado lo que solo estaba comprobado con tests unitarios; hubo que repetirlo en el navegador y en el emulador.
+- Propuso un upsert que RLS bloquea con usuarios distintos y no lo notó hasta revisar las políticas.
+- Los permisos (ubicación y notificaciones) se probaron a mano en el emulador, porque los tests no los cubren.
 
 - Propuso inicialmente una estructura de documentación que no seguía el formato SDD de la asignatura. Se corrigió al proporcionarle el documento de la metodología.
 - Tiende a hacerlo todo de una vez; hubo que pedirle que fuera paso a paso para poder revisar cada parte.
