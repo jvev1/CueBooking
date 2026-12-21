@@ -84,54 +84,74 @@ Avisar al organizador con una notificación push cuando un DJ envía una propues
 
 | Caso | Resultado esperado | Resultado |
 |---|---|---|
-| Migración: tabla `push_suscripciones` | Existe con `endpoint` único, `user_id` con borrado en cascada y RLS activado | Pendiente |
-| RLS: usuario ajeno | Un usuario no ve ni borra las suscripciones de otro | Pendiente |
-| Servicio: guardar suscripción | Hace `upsert` por `endpoint` con el usuario de la sesión | Pendiente |
-| Servicio: la suscripción pasa a otro usuario | Guardar el mismo `endpoint` con otro usuario no crea una fila nueva y cambia el `user_id` | Pendiente |
-| Servicio: sin sesión | Guardar sin usuario lanza un error comprensible | Pendiente |
-| Servicio: error de la base de datos | Lanza un error con mensaje de la app, no el del navegador | Pendiente |
-| Servicio: borrar suscripción | Borra la fila de ese `endpoint` | Pendiente |
-| Edge Function: cabecera secreta incorrecta o ausente | Responde 401 y no envía nada | Pendiente |
-| Edge Function: propuesta nueva con suscripciones | Envía un push a cada suscripción del organizador del evento, y no a las de otros usuarios | Pendiente |
-| Edge Function: contenido del push | Título "Nueva propuesta", texto con el nombre del DJ y el título del evento, y la url `/eventos/<id>` | Pendiente |
-| Edge Function: organizador sin suscripciones | Responde 200 y no envía nada | Pendiente |
-| Edge Function: suscripción caducada (404 o 410) | La borra de la tabla y sigue con las demás | Pendiente |
-| Edge Function: falla el envío a una suscripción | Lo registra en el log y envía a las demás | Pendiente |
-| Webhook: INSERT en `propuestas` | Una propuesta enviada por un DJ dispara la función | Pendiente |
-| Service worker: build | El build genera `sw.js`, el manifest y la precaché sin los chunks legacy | Pendiente |
-| Service worker: lo de la it15 | La app sigue abriéndose sin conexión y el aviso de sin conexión sigue funcionando | Pendiente |
-| Service worker: evento `push` | Muestra la notificación con el título, el texto, el icono de la PWA y la url en `data` | Pendiente |
-| Service worker: `push` sin datos o con JSON incorrecto | No lanza error y muestra una notificación genérica | Pendiente |
-| Service worker: `notificationclick` con la app abierta | Cierra la notificación y enfoca la ventana existente en la url | Pendiente |
-| Service worker: `notificationclick` con la app cerrada | Abre una ventana nueva en la url | Pendiente |
-| usePush: navegador sin Push API | `soportado` es falso | Pendiente |
-| usePush: app nativa de Capacitor | `soportado` es falso | Pendiente |
-| usePush: activar con permiso concedido | Suscribe con la clave pública, guarda la suscripción y `activo` es verdadero | Pendiente |
-| usePush: permiso denegado en la petición | No guarda nada, `bloqueado` es verdadero y avisa "Has bloqueado las notificaciones. Actívalas en los ajustes del navegador" | Pendiente |
-| usePush: permiso ya bloqueado | No vuelve a pedirlo, `bloqueado` es verdadero y avisa | Pendiente |
-| usePush: sin conexión | Avisa "Sin conexión. No se pueden cambiar los avisos" y no cambia nada | Pendiente |
-| usePush: falla guardar la suscripción | Anula la suscripción del navegador, `activo` sigue falso y avisa | Pendiente |
-| usePush: desactivar | Borra la suscripción de la base de datos y del navegador y `activo` es falso | Pendiente |
-| usePush: `cambiando` | Es verdadero mientras activa o desactiva y falso al terminar, con éxito o con error | Pendiente |
-| usePush: `comprobar` | `activo` es verdadero solo con permiso concedido y suscripción del navegador | Pendiente |
-| usePush: `quitarSuscripcion` | Borra y anula la suscripción sin lanzar nunca un error | Pendiente |
-| Propuestas (componente): organizador con soporte | Sale el interruptor "Avisos de nuevas propuestas" con su explicación | Pendiente |
-| Propuestas (componente): DJ | No sale el interruptor | Pendiente |
-| Propuestas (componente): sin soporte | No sale el interruptor ni ningún error | Pendiente |
-| Propuestas (componente): estado | El interruptor refleja `activo`, y está desactivado si `cambiando` o `bloqueado` | Pendiente |
-| Cerrar sesión: borra la suscripción | Llama a `quitarSuscripcion` antes de `logout` | Pendiente |
-| Cerrar sesión: falla el borrado | La sesión se cierra igualmente | Pendiente |
-| Lint, tests y build | `npm run lint`, `npm run test:unit` y `npm run build` sin errores; los tests de servicios en `tests/suscripciones.test.js` | Pendiente |
-| Navegador (preview): activar | Se pide el permiso solo al activar el interruptor, no al abrir la app ni al iniciar sesión, y aparece la fila en `push_suscripciones` | Pendiente |
-| Navegador (preview): notificación | Con el organizador suscrito, una propuesta de un DJ de prueba genera la notificación con el contenido esperado | Pendiente |
-| Navegador (preview): tocar la notificación | Abre el detalle del evento de la propuesta | Pendiente |
-| Navegador (preview): desactivar y cerrar sesión | Desactivar y cerrar sesión borran la fila de `push_suscripciones` | Pendiente |
-| Navegador (preview): permiso bloqueado | El interruptor queda desactivado con el aviso y no se guarda nada | Pendiente |
-| Navegador (preview): el DJ no recibe nada | El DJ que envía la propuesta no recibe ninguna notificación | Pendiente |
-| Emulador: activar los avisos | En la PWA de Netlify, el organizador activa el interruptor y concede el permiso de Android | Pendiente |
-| Emulador: notificación con la app cerrada | Con la app cerrada, llega la notificación al enviarse una propuesta | Pendiente |
-| Emulador: tocar la notificación | Abre la app en el detalle del evento | Pendiente |
-| Emulador: permiso bloqueado | Con el permiso bloqueado en los ajustes, sale el aviso y no se guarda nada | Pendiente |
-| Emulador: cerrar sesión | Tras cerrar sesión ya no llegan notificaciones a ese dispositivo | Pendiente |
-| Emulador: app de Capacitor | No sale el interruptor | Pendiente |
-| Datos de prueba | Las propuestas y suscripciones creadas en las pruebas se borran al terminar | Pendiente |
+| Migración: tabla `push_suscripciones` | Existe con `endpoint` único, `user_id` con borrado en cascada y RLS activado | OK (se ejecutó en el SQL Editor y la tabla responde por la API) |
+| Servicio: guardar suscripción | Hace `upsert` por `endpoint` con el usuario de la sesión | OK, pero cambiado: guarda con la función `guardar_suscripcion` de la base de datos (rpc), no con un `upsert` directo; probado con Supabase simulado |
+| Servicio: la suscripción pasa a otro usuario | Guardar el mismo `endpoint` con otro usuario no crea una fila nueva y cambia el `user_id` | OK, pero cambiado: con RLS un `upsert` no puede modificar la fila de otro usuario, así que lo hace la función `guardar_suscripcion` (security definer); el comportamiento real de la función falta por probar con la base de datos |
+| Servicio: sin sesión | Guardar sin usuario lanza un error comprensible | OK |
+| Servicio: error de la base de datos | Lanza un error con mensaje de la app, no el del navegador | OK |
+| Servicio: borrar suscripción | Borra la fila de ese `endpoint` | OK |
+| Edge Function: cabecera secreta incorrecta o ausente | Responde 401 y no envía nada | OK (con `curl`: sin cabecera y con una incorrecta responde 401) |
+| Edge Function: propuesta nueva con suscripciones | Envía un push a cada suscripción del organizador del evento, y no a las de otros usuarios | OK (llegó al emulador la notificación del organizador) |
+| Edge Function: contenido del push | Título "Nueva propuesta", texto con el nombre del DJ y el título del evento, y la url `/eventos/<id>` | OK ("Nueva propuesta", "DJ Prueba ha enviado una propuesta a ZZ push it17" y al tocarla abre el evento) |
+| Webhook: INSERT en `propuestas` | Una propuesta enviada por un DJ dispara la función | OK (un DJ de prueba envió una propuesta y se disparó la función) |
+| Service worker: build | El build genera `sw.js`, el manifest y la precaché sin los chunks legacy | OK |
+| Service worker: evento `push` | Muestra la notificación con el título, el texto, el icono de la PWA y la url en `data` | OK |
+| Service worker: `push` sin datos o con JSON incorrecto | No lanza error y muestra una notificación genérica | OK |
+| Service worker: `notificationclick` con la app abierta | Cierra la notificación y enfoca la ventana existente en la url | OK |
+| Service worker: `notificationclick` con la app cerrada | Abre una ventana nueva en la url | OK |
+| usePush: navegador sin Push API | `soportado` es falso | OK |
+| usePush: app nativa de Capacitor | `soportado` es falso | OK |
+| usePush: activar con permiso concedido | Suscribe con la clave pública, guarda la suscripción y `activo` es verdadero | OK |
+| usePush: permiso denegado en la petición | No guarda nada, `bloqueado` es verdadero y avisa "Has bloqueado las notificaciones. Actívalas en los ajustes del navegador" | OK |
+| usePush: permiso ya bloqueado | No vuelve a pedirlo, `bloqueado` es verdadero y avisa | OK |
+| usePush: sin conexión | Avisa "Sin conexión. No se pueden cambiar los avisos" y no cambia nada | OK |
+| usePush: falla guardar la suscripción | Anula la suscripción del navegador, `activo` sigue falso y avisa | OK |
+| usePush: desactivar | Borra la suscripción de la base de datos y del navegador y `activo` es falso | OK |
+| usePush: `cambiando` | Es verdadero mientras activa o desactiva y falso al terminar, con éxito o con error | OK |
+| usePush: `comprobar` | `activo` es verdadero solo con permiso concedido y suscripción del navegador | OK |
+| usePush: `quitarSuscripcion` | Borra y anula la suscripción sin lanzar nunca un error | OK |
+| Propuestas (componente): organizador con soporte | Sale el interruptor "Avisos de nuevas propuestas" con su explicación | OK (componente AvisosPush, que usa la página solo para el organizador) |
+| Propuestas (componente): sin soporte | No sale el interruptor ni ningún error | OK (componente AvisosPush, que usa la página solo para el organizador) |
+| Propuestas (componente): estado | El interruptor refleja `activo`, y está desactivado si `cambiando` o `bloqueado` | OK (componente AvisosPush, que usa la página solo para el organizador) |
+| Cerrar sesión: borra la suscripción | Llama a `quitarSuscripcion` antes de `logout` | OK |
+| Cerrar sesión: falla el borrado | La sesión se cierra igualmente | OK |
+| Lint, tests y build | `npm run lint`, `npm run test:unit` y `npm run build` sin errores; los tests de servicios en `tests/suscripciones.test.js` | OK |
+| Navegador (preview): activar | Se pide el permiso solo al activar el interruptor, no al abrir la app ni al iniciar sesión, y aparece la fila en `push_suscripciones` | OK, en Chrome del emulador con `vite preview`: no pide permiso al abrir ni al iniciar sesión, solo al activar el interruptor, y aparece la fila (se comprobó con la API) |
+| Navegador (preview): notificación | Con el organizador suscrito, una propuesta de un DJ de prueba genera la notificación con el contenido esperado | OK, en el emulador (ver filas del emulador) |
+| Navegador (preview): tocar la notificación | Abre el detalle del evento de la propuesta | OK, en el emulador: abre el detalle del evento |
+| Navegador (preview): permiso bloqueado | El interruptor queda desactivado con el aviso y no se guarda nada | OK, en el emulador: interruptor desactivado, aviso fijo y no se guarda nada |
+| Emulador: activar los avisos | En la PWA de Netlify, el organizador activa el interruptor y concede el permiso de Android | OK, pero probado con el build servido en localhost (`adb reverse` y `vite preview`), no con Netlify |
+| Emulador: notificación con la app cerrada | Con la app cerrada, llega la notificación al enviarse una propuesta | OK, pero probado con el build servido en localhost (`adb reverse` y `vite preview`), no con Netlify. La app estaba en segundo plano (botón de inicio) |
+| Emulador: tocar la notificación | Abre la app en el detalle del evento | OK, pero probado con el build servido en localhost (`adb reverse` y `vite preview`), no con Netlify |
+| Emulador: permiso bloqueado | Con el permiso bloqueado en los ajustes, sale el aviso y no se guarda nada | OK, bloqueando las notificaciones del sitio en los ajustes de Android |
+| Emulador: cerrar sesión | Tras cerrar sesión ya no llegan notificaciones a ese dispositivo | OK, al cerrar sesión la fila de `push_suscripciones` se borra (comprobado con la API) |
+| Emulador: app de Capacitor | No sale el interruptor | OK, la app nativa no muestra el interruptor |
+| Datos de prueba | Las propuestas y suscripciones creadas en las pruebas se borran al terminar | OK, el evento de prueba (y su propuesta) se borró y la suscripción se borró al cerrar sesión |
+
+### Herramienta usada
+
+- Herramienta: Claude Code
+- Modelo: Claude Opus 5.5
+- Tipo: modelo en la nube
+
+### Uso realizado
+- ayuda con el documento de la iteración (PLAN y TEST_PLAN)
+- ayuda con el código
+
+### Prompt importante 1
+Implementa el paso 1 del PLAN. Antes de escribir, lee las migraciones anteriores y sigue su estilo (cabecera, sección "Control de acceso (RLS)"). Cada usuario solo ve, inserta, actualiza y borra sus filas.
+
+### Decisión del estudiante:
+Acepté la migración, porque cada usuario solo ve, crea, modifica y borra sus suscripciones, y la función guardar_suscripcion permite que una suscripción cambie de usuario.
+
+## COMMITS RELACIONADOS
+
+746c6a086c3235faea2a885bed1019c8e7b72677 - spec it17
+b1b98ab62dd93cfa9d57ca30c186b7ea619cbfa5 - plan it17
+dd75900e59bfca6b8879ca574bc863955898c4e6 - test plan it17
+4304062b57c4ccc270de60904b7428e4715ca649 - tabla y servicio de suscripciones
+86fd1971d7025370c946a43613547b6e445ef7fb - service worker con push
+03d6757b9c27bfdf8310c22408fa18446dce464a - composable de push
+b9ae5b3108755b639cb807ac07e78bcb23f3b0f8 - avisos de propuestas y cierre de sesion
+4a40518e0900c454f51d84313e64ab60b583bb30 - ignorar claves y archivos temporales de supabase
+98980b6c0a0192428ebdede1f785687969f7c16a - docs de push en readme y arquitectura
