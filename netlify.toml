@@ -1,0 +1,20 @@
+# Despliegue de la PWA (frontend-ionic) en Netlify.
+# Variables de entorno que hay que configurar en el panel del hosting:
+#   VITE_SUPABASE_URL y VITE_SUPABASE_ANON_KEY (los mismos valores que en frontend-ionic/.env)
+
+[build]
+  base = "frontend-ionic"
+  command = "npm run build"
+  publish = "dist"
+
+# Las rutas de la app (/eventos, /propuestas...) las resuelve el router en el navegador
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# El service worker no se debe cachear, para que las versiones nuevas se detecten
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
