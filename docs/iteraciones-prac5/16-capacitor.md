@@ -72,48 +72,79 @@ Generar la app Android con Capacitor a partir de frontend-ionic y usar una API d
 
 | Caso | Resultado esperado | Resultado |
 |---|---|---|
-| Ciudad: redondeo de coordenadas | La URL lleva latitud y longitud con 2 decimales y `localityLanguage=es` | Pendiente |
-| Ciudad: respuesta con `city` | Devuelve `city` | Pendiente |
-| Ciudad: `city` vacío | Devuelve `locality` | Pendiente |
-| Ciudad: sin `city` ni `locality` | Devuelve `null` | Pendiente |
-| Ciudad: falla la red | Lanza el error | Pendiente |
-| Ciudad: el servicio responde con error HTTP | Lanza el error | Pendiente |
-| Ubicación (navegador): todo correcto | Devuelve la ciudad y no avisa de ningún error | Pendiente |
-| Ubicación (navegador): permiso denegado (código 1) | Avisa "No has dado permiso para usar la ubicación. Escribe la ciudad a mano" y devuelve `null` | Pendiente |
-| Ubicación (navegador): posición no disponible (código 2) | Avisa "No se ha podido obtener tu ubicación" y devuelve `null` | Pendiente |
-| Ubicación (navegador): tiempo agotado (código 3) | Avisa "No se ha podido obtener tu ubicación" y devuelve `null` | Pendiente |
-| Ubicación (navegador): la posición se pide con 10 segundos y sin alta precisión | `getCurrentPosition` se llama con `enableHighAccuracy: false` y `timeout: 10000` | Pendiente |
-| Ubicación (navegador): falla la consulta de la ciudad | Avisa "No se ha podido obtener la ciudad" y devuelve `null` | Pendiente |
-| Ubicación (navegador): el servicio no devuelve ciudad | Avisa "No se ha podido determinar la ciudad" y devuelve `null` | Pendiente |
-| Ubicación (navegador): no se piden los permisos a mano | No se llama a `checkPermissions` ni a `requestPermissions` | Pendiente |
-| Ubicación (nativa): permiso ya concedido | No pide el permiso y devuelve la ciudad | Pendiente |
-| Ubicación (nativa): permiso en "prompt" que se concede | Lo pide con `requestPermissions` y devuelve la ciudad | Pendiente |
-| Ubicación (nativa): permiso en "prompt" que se deniega | Avisa del permiso denegado, no pide la posición y devuelve `null` | Pendiente |
-| Ubicación (nativa): permiso denegado | Avisa del permiso denegado sin volver a pedirlo y devuelve `null` | Pendiente |
-| Ubicación: estado `buscando` | Es verdadero mientras busca y falso al terminar, con éxito o con error | Pendiente |
-| Ubicación: segunda pulsación mientras busca | No hace nada y no pide otra posición | Pendiente |
-| Botón de ubicación (componente): rellena la ciudad | Con una ciudad devuelta, el campo "Ciudad" la muestra, sustituyendo lo que hubiera | Pendiente |
-| Botón de ubicación (componente): mientras busca | Está desactivado y muestra el indicador de carga | Pendiente |
-| Botón de ubicación (componente): sin ciudad | Si devuelve `null`, la ciudad escrita se queda como estaba | Pendiente |
-| Service worker solo en la web (build web) | El index.html ya no tiene el script de registro, y el service worker se sigue registrando al abrir la app en el navegador | Pendiente |
-| Service worker en la app nativa | No se registra ningún service worker (comprobado en el emulador) | Pendiente |
-| Proyecto Android generado | `npx cap add android` crea android/ con el nombre "CueBooking", y android/ no aparece en `git status` | Pendiente |
-| Permisos en el AndroidManifest | Tiene ACCESS_COARSE_LOCATION y ACCESS_FINE_LOCATION | Pendiente |
-| Iconos de la app nativa | El lanzador del emulador muestra el icono de CueBooking | Pendiente |
-| App nativa: arrancar e iniciar sesión (emulador) | Se abre sin errores, muestra el login, y con el usuario de prueba entra al listado de eventos | Pendiente |
-| App nativa: tabs, eventos y propuestas (emulador) | Los tabs, el detalle, los formularios y el botón atrás se comportan como en la web | Pendiente |
-| App nativa: aviso de sin conexión (emulador) | Con el modo avión sale la franja de aviso, y desaparece al volver la conexión | Pendiente |
-| Botón de ubicación en el navegador: ciudad correcta | Pregunta el permiso del navegador, rellena la ciudad y se puede editar | Pendiente |
-| Botón de ubicación en el navegador: cambio en el formulario | Tras rellenar la ciudad, salir pregunta "¿Descartar los cambios?" | Pendiente |
-| Botón de ubicación en el navegador: errores | Permiso denegado, posición no disponible, tiempo agotado, consulta fallida y sin ciudad dan cada uno su mensaje, y la ciudad no cambia | Pendiente |
-| Botón de ubicación en el navegador: indicador de carga | Mientras busca, el botón está desactivado con el indicador y no se puede pulsar dos veces | Pendiente |
-| Crear y editar eventos sin usar el botón (navegador) | Se puede crear y editar un evento escribiendo la ciudad, como antes | Pendiente |
-| Botón de ubicación en el crear y en el editar (navegador) | El botón está en los dos formularios | Pendiente |
-| Ubicación en el emulador: permiso la primera vez | Con `adb emu geo fix` en Alicante, al pulsar sale el diálogo de permisos de Android; al permitir se rellena la ciudad | Pendiente |
-| Ubicación en el emulador: ya concedido | La segunda vez rellena la ciudad sin volver a preguntar | Pendiente |
-| Ubicación en el emulador: permiso denegado | Al denegar, sale "No has dado permiso para usar la ubicación. Escribe la ciudad a mano" y la ciudad no cambia | Pendiente |
-| Ubicación en el emulador: "no volver a preguntar" | Pulsar el botón otra vez da el mismo aviso, sin diálogo | Pendiente |
-| Ubicación en el emulador: GPS apagado | Sale "No se ha podido obtener tu ubicación" a los 10 segundos como mucho | Pendiente |
-| Ubicación en el emulador: sin conexión con el permiso concedido | Sale "No se ha podido obtener la ciudad" y la ciudad no cambia | Pendiente |
-| Ubicación en el emulador: editar y guardar | Se edita la ciudad rellenada y se guarda el evento con ella | Pendiente |
-| Lint, tests y build | `npm run lint`, `npm run test:unit` y `npm run build` sin errores | Pendiente |
+| Ciudad: redondeo de coordenadas | La URL lleva latitud y longitud con 2 decimales y `localityLanguage=es` | OK |
+| Ciudad: respuesta con `city` | Devuelve `city` | OK |
+| Ciudad: `city` vacío | Devuelve `locality` | OK |
+| Ciudad: sin `city` ni `locality` | Devuelve `null` | OK |
+| Ciudad: falla la red | Lanza el error | OK |
+| Ciudad: el servicio responde con error HTTP | Lanza el error | OK |
+| Ubicación (navegador): todo correcto | Devuelve la ciudad y no avisa de ningún error | OK |
+| Ubicación (navegador): permiso denegado (código 1) | Avisa "No has dado permiso para usar la ubicación. Escribe la ciudad a mano" y devuelve `null` | OK |
+| Ubicación (navegador): posición no disponible (código 2) | Avisa "No se ha podido obtener tu ubicación" y devuelve `null` | OK |
+| Ubicación (navegador): tiempo agotado (código 3) | Avisa "No se ha podido obtener tu ubicación" y devuelve `null` | OK |
+| Ubicación (navegador): la posición se pide con 10 segundos y sin alta precisión | `getCurrentPosition` se llama con `enableHighAccuracy: false` y `timeout: 10000` | OK, pero cambiado: primero aproximada con 4 s y luego GPS con 6 s (ver correcciones manuales) |
+| Ubicación (navegador): falla la consulta de la ciudad | Avisa "No se ha podido obtener la ciudad" y devuelve `null` | OK |
+| Ubicación (navegador): el servicio no devuelve ciudad | Avisa "No se ha podido determinar la ciudad" y devuelve `null` | OK |
+| Ubicación (navegador): no se piden los permisos a mano | No se llama a `checkPermissions` ni a `requestPermissions` | OK |
+| Ubicación (nativa): permiso ya concedido | No pide el permiso y devuelve la ciudad | OK |
+| Ubicación (nativa): permiso en "prompt" que se concede | Lo pide con `requestPermissions` y devuelve la ciudad | OK |
+| Ubicación (nativa): permiso en "prompt" que se deniega | Avisa del permiso denegado, no pide la posición y devuelve `null` | OK |
+| Ubicación (nativa): permiso denegado | Avisa del permiso denegado sin volver a pedirlo y devuelve `null` | OK |
+| Ubicación: estado `buscando` | Es verdadero mientras busca y falso al terminar, con éxito o con error | OK |
+| Ubicación: segunda pulsación mientras busca | No hace nada y no pide otra posición | OK |
+| Botón de ubicación (componente): rellena la ciudad | Con una ciudad devuelta, el campo "Ciudad" la muestra, sustituyendo lo que hubiera | OK |
+| Botón de ubicación (componente): mientras busca | Está desactivado y muestra el indicador de carga | OK |
+| Botón de ubicación (componente): sin ciudad | Si devuelve `null`, la ciudad escrita se queda como estaba | OK |
+| Service worker solo en la web (build web) | El index.html ya no tiene el script de registro, y el service worker se sigue registrando al abrir la app en el navegador | OK |
+| Service worker en la app nativa | No se registra ningún service worker (comprobado en el emulador) | OK |
+| Proyecto Android generado | `npx cap add android` crea android/ con el nombre "CueBooking", y android/ no aparece en `git status` | OK |
+| Permisos en el AndroidManifest | Tiene ACCESS_COARSE_LOCATION y ACCESS_FINE_LOCATION | OK |
+| Iconos de la app nativa | El lanzador del emulador muestra el icono de CueBooking | OK |
+| App nativa: arrancar e iniciar sesión (emulador) | Se abre sin errores, muestra el login, y con el usuario de prueba entra al listado de eventos | OK |
+| App nativa: tabs, eventos y propuestas (emulador) | Los tabs, el detalle, los formularios y el botón atrás se comportan como en la web | OK (detalle y propuestas; el formulario de crear con el botón) |
+| App nativa: aviso de sin conexión (emulador) | Con el modo avión sale la franja de aviso, y desaparece al volver la conexión | OK |
+| Botón de ubicación en el navegador: ciudad correcta | Pregunta el permiso del navegador, rellena la ciudad y se puede editar | OK |
+| Botón de ubicación en el navegador: cambio en el formulario | Tras rellenar la ciudad, salir pregunta "¿Descartar los cambios?" | OK |
+| Botón de ubicación en el navegador: errores | Permiso denegado, posición no disponible, tiempo agotado, consulta fallida y sin ciudad dan cada uno su mensaje, y la ciudad no cambia | OK |
+| Botón de ubicación en el navegador: indicador de carga | Mientras busca, el botón está desactivado con el indicador y no se puede pulsar dos veces | OK |
+| Crear y editar eventos sin usar el botón (navegador) | Se puede crear y editar un evento escribiendo la ciudad, como antes | OK |
+| Botón de ubicación en el crear y en el editar (navegador) | El botón está en los dos formularios | OK |
+| Ubicación en el emulador: permiso la primera vez | Con `adb emu geo fix` en Alicante, al pulsar sale el diálogo de permisos de Android; al permitir se rellena la ciudad | OK |
+| Ubicación en el emulador: ya concedido | La segunda vez rellena la ciudad sin volver a preguntar | OK |
+| Ubicación en el emulador: permiso denegado | Al denegar, sale "No has dado permiso para usar la ubicación. Escribe la ciudad a mano" y la ciudad no cambia | OK |
+| Ubicación en el emulador: "no volver a preguntar" | Pulsar el botón otra vez da el mismo aviso, sin diálogo | OK |
+| Ubicación en el emulador: GPS apagado | Sale "No se ha podido obtener tu ubicación" a los 10 segundos como mucho | OK |
+| Ubicación en el emulador: sin conexión con el permiso concedido | Sale "No se ha podido obtener la ciudad" y la ciudad no cambia | OK |
+| Ubicación en el emulador: editar y guardar | Se edita la ciudad rellenada y se guarda el evento con ella | OK, pero en el navegador: en el emulador el organizador de prueba no tiene eventos propios, así que se creó un evento de prueba, se editó la ciudad con el botón, se guardó y se borró |
+| Lint, tests y build | `npm run lint`, `npm run test:unit` y `npm run build` sin errores | OK |
+
+### Herramienta usada
+
+- Herramienta: Claude Code
+- Modelo: Claude Opus 5.5
+- Tipo: modelo en la nube
+
+### Uso realizado
+- ayuda con el documento de la iteración (PLAN y TEST_PLAN)
+- ayuda con el código
+
+### Prompt importante 1
+Lee la SPEC de docs/iteraciones-prac5/16-capacitor.md y el código de frontend-ionic/ . Redacta un PLAN de pasos numerados con el formato de la iteración 15. Señala los casos difíciles: los permisos distintos en nativo y en navegador, los cuatro errores con su mensaje, el service worker solo en la web, el timeout de 10 segundos y que el formulario no dependa del botón. No escribas código todavía.
+
+### Decisión del estudiante:
+Acepté el PLAN de 9 pasos, porque cubre los requisitos de la SPEC.
+
+### Correcciones manuales
+En el emulador, la ubicación aproximada daba timeout a los 10 s y la ciudad no se rellenaba. Ahora useUbicacion.js pide primero la aproximada con 4 s y, si no llega, el GPS con 6 s. El máximo sigue siendo 10 s.
+
+## COMMITS RELACIONADOS
+
+c3b6db63b6c3d3373e59fa245fab06d3758b047d - spec it16
+f3edf4e947fb4abf5c8687906297de54bcc8ff13 - plan it16
+b0623b7e0a4999c70f7d02410fa67dd92b850e54 - test plan it16
+c88f7a9f6d6bf9fc558126749e85f48db609195c - capacitor y proyecto android
+3073a5e35e73ec3bd1ee030f6ad2fbe54f2eebb4 - service worker solo en la web
+3b3c9cf85a223c23d15f103a43f51aa3adb667b7 - obtener la ciudad por coordenadas
+03f13cf974490bd38cdd418b4e74d15fa876256c - composable de ubicacion
+1cf4bf5c63931e6ea4f80e8a5abf8c4b7bfe94ce - boton de ubicacion en el formulario
+c65958de8452a5afd3af0f6a355311a32ad32a18 - doc it16
