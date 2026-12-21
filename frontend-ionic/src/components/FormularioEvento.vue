@@ -58,7 +58,18 @@
       :class="{ 'ion-invalid ion-touched': errores.ciudad }"
       :error-text="errores.ciudad"
       @keyup.enter="campoLugar.$el.setFocus()"
-    />
+    >
+      <ion-button
+        slot="end"
+        fill="clear"
+        aria-label="Usar mi ubicación"
+        :disabled="buscando"
+        @click="rellenarCiudad"
+      >
+        <ion-spinner v-if="buscando" name="crescent" />
+        <ion-icon v-else slot="icon-only" :icon="locateOutline" />
+      </ion-button>
+    </ion-input>
 
     <ion-input
       ref="campoLugar"
@@ -126,6 +137,7 @@
 import {
   IonButton,
   IonDatetime,
+  IonIcon,
   IonInput,
   IonModal,
   IonSelect,
@@ -133,9 +145,11 @@ import {
   IonSpinner,
   IonTextarea,
 } from '@ionic/vue';
+import { locateOutline } from 'ionicons/icons';
 import { ref } from 'vue';
 
 import { useFormularioEvento } from '@/composables/useFormularioEvento.js';
+import { useUbicacion } from '@/composables/useUbicacion.js';
 import { fechaParaFormulario, formatearFecha, nombreEstado } from '@/utils/formato.js';
 import { ESTADOS_EVENTO, GENEROS } from '@backend/services/validacion.js';
 
@@ -151,12 +165,20 @@ const emit = defineEmits(['guardar']);
 
 const { campos, errores, editando, hayCambios, enviar } = useFormularioEvento(props.evento);
 
+const { buscando, usarMiUbicacion } = useUbicacion();
+
 const campoDescripcion = ref(null);
 const campoLugar = ref(null);
 const campoPresupuesto = ref(null);
 
 // Al crear no se puede elegir una fecha pasada; al editar sí, para no tocar la de un evento que ya ha pasado
 const minimoFecha = editando ? undefined : fechaParaFormulario(new Date());
+
+// Si se obtiene la ciudad, sustituye lo escrito; el campo está enlazado, así que cuenta como cambio
+async function rellenarCiudad() {
+  const ciudad = await usarMiUbicacion();
+  if (ciudad) campos.ciudad = ciudad;
+}
 
 function guardar() {
   const datos = enviar();
