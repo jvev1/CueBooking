@@ -116,6 +116,14 @@ El frontend usa la capa de servicios de `src/services` (alias `@backend`), así 
 
 Como en el frontend de Vue, usa la capa de servicios de `src` (alias `@backend`), así que necesita la carpeta `src` de la raíz, pero no su `node_modules`.
 
+### PWA
+
+- El service worker solo se genera con el build, no con `npm run dev`. Para probarla en local: `npm run build` y `npm run preview`.
+- Los iconos se regeneran desde `frontend-ionic/public/icon.svg` con `npm run generar-iconos`.
+- Despliegue en Netlify: se puede subir la carpeta `dist` a mano (las redirecciones y cabeceras están en `public/_redirects` y `public/_headers`, que Netlify lee también así) o conectar el repositorio, que trae `netlify.toml` (carpeta base `frontend-ionic`). En el panel del hosting hay que definir `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY`.
+- URL de despliegue: https://remarkable-narwhal-a6c97e.netlify.app
+- Instalar: abrir la URL en Chrome del móvil y pulsar "Instalar aplicación" (en iOS, Compartir > Añadir a pantalla de inicio).
+
 ## Frontend parcial en React
 
 Listado y borrado de eventos con React, usando la misma capa de servicios (`src/services`). Las instrucciones y las diferencias con Vue están en [frontend-react/README.md](frontend-react/README.md). Se instala y se prueba igual que el de Vue (`npm install`, `.env` a partir de `.env.example`, `npm run dev` y `npm test`, dentro de `frontend-react`).

@@ -103,6 +103,13 @@
 - PropuestasPage, ItemPropuesta y PropuestasEvento (sección del detalle de un evento). NuevaPropuestaPage usa FormularioPropuesta, con su lógica en composables/useFormularioPropuesta.js, y la misma guarda de descartar cambios que los eventos.
 - utils/avisos.js: toasts de error y de éxito y `confirmar` (alert de dos botones). utils/errores.js cambia los fallos de red por un mensaje fijo.
 
+### PWA
+
+- `vite-plugin-pwa` (vite.config.js) genera el manifest y un service worker con `autoUpdate`: la versión nueva se descarga sola y se usa la siguiente vez que se abre la app. Solo guarda en la caché los archivos del build (sin los chunks de `plugin-legacy`) y no tiene `runtimeCaching`, así que las peticiones a Supabase siempre van a la red. `navigateFallback` hace que las rutas de la app abran sin conexión.
+- Los iconos se generan desde public/icon.svg con `npm run generar-iconos` (pwa-assets.config.js) y están en el repositorio.
+- `useConexion` (`navigator.onLine` y los eventos online y offline) y `AvisoSinConexion`, la franja de aviso de App.vue. El aviso ocupa su sitio: `ion-router-outlet` pasa de `absolute` a `relative` con `flex: 1`, y con el aviso visible las cabeceras no repiten la zona segura de arriba, porque el aviso ya la respeta.
+- Despliegue: netlify.toml en la raíz (base frontend-ionic, todas las rutas al index.html) y las variables VITE_SUPABASE_* en el panel del hosting.
+
 ## Frontend parcial en React
 
 - Proyecto aparte en /frontend-react (React con Vite), con listado paginado y borrado de eventos, y login y logout.

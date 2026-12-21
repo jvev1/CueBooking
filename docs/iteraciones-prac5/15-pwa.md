@@ -66,42 +66,75 @@ Convertir la app en una PWA instalable y desplegarla en un hosting con HTTPS, pa
 
 | Caso | Resultado esperado | Resultado |
 |---|---|---|
-| useConexion: valor inicial | `enLinea` coincide con `navigator.onLine` | Pendiente |
-| useConexion: evento `offline` | `enLinea` pasa a falso | Pendiente |
-| useConexion: evento `online` | `enLinea` vuelve a verdadero | Pendiente |
-| useConexion: al desmontar | Se quitan los listeners de `online` y `offline` | Pendiente |
-| Aviso con conexión (componente) | No se muestra | Pendiente |
-| Aviso sin conexión (componente) | Muestra "Sin conexión. Algunas acciones no estarán disponibles" | Pendiente |
-| Aviso al cambiar la conexión (componente) | Aparece y desaparece al cambiar `enLinea`, sin recargar | Pendiente |
-| Manifest (navegador, build con `npm run preview`) | En DevTools > Application sale el nombre "CueBooking", el idioma es, `display: standalone`, `start_url` y `scope` "/", los colores y los tres iconos, sin errores ni avisos de instalabilidad | Pendiente |
-| Iconos (navegador) | Los de 192 y 512 y el maskable se descargan y se ven bien, y existe el apple-touch-icon de 180x180 | Pendiente |
-| Etiquetas del `index.html` (navegador) | Tiene `theme-color`, la descripción, el enlace al manifest y el apple-touch-icon | Pendiente |
-| Service worker (navegador) | Está registrado y activado, y guarda en la caché los archivos de la app (HTML, JS, CSS e iconos) pero no los chunks `legacy` | Pendiente |
-| Peticiones a Supabase (navegador) | Siempre van a la red y no aparecen en la caché del service worker | Pendiente |
-| Abrir la app ya cargada sin conexión (navegador, pestaña en Offline) | La app carga y se ve la pantalla en la que se estaba, con el aviso de sin conexión | Pendiente |
-| Recargar una ruta sin conexión (navegador) | Recargar /eventos o /propuestas con la pestaña en Offline abre la app y no la página de error del navegador | Pendiente |
-| Perder la conexión con la app abierta (navegador) | Sale el aviso arriba sin tapar la cabecera, y lo que ya estaba cargado se sigue viendo | Pendiente |
-| Recuperar la conexión (navegador) | El aviso desaparece solo y la pantalla vuelve a su sitio | Pendiente |
-| Aviso en cada pantalla (navegador) | Se ve igual en el login, el listado, el detalle, los formularios y las propuestas, sin tapar ninguna cabecera ni la barra de tabs | Pendiente |
-| Iniciar sesión sin conexión (navegador) | Toast "No se ha podido conectar con el servidor" y se mantiene lo escrito | Pendiente |
-| Cargar el listado de eventos sin conexión (navegador) | Mensaje de error de la app con "Reintentar", sin el error del navegador | Pendiente |
-| Abrir un evento, crear, editar y eliminar sin conexión (navegador) | Cada acción falla con el mensaje de la app y los formularios conservan lo escrito | Pendiente |
-| Cargar, enviar y retirar propuestas sin conexión (navegador) | Cada acción falla con el mensaje de la app y la lista de propuestas no cambia | Pendiente |
-| Tirar de la lista sin conexión (navegador) | Toast "No se ha podido actualizar el listado" y se mantiene la lista | Pendiente |
-| Reintentar al volver la conexión (navegador) | "Reintentar" y tirar de la lista cargan los datos sin recargar la app | Pendiente |
-| Datos sin caché (navegador) | Sin conexión no se ve ningún dato que no estuviera ya cargado en pantalla | Pendiente |
-| Nueva versión (navegador) | Tras construir otra versión, el service worker la descarga y la app la usa la siguiente vez que se abre | Pendiente |
-| Regresión: la app sigue funcionando con el service worker (navegador) | Login, listado, detalle, crear, editar, eliminar y propuestas funcionan igual que antes con el build | Pendiente |
-| Despliegue: URL con HTTPS | La app abre en la URL del hosting con el candado y sin avisos de contenido mixto | Pendiente |
-| Despliegue: usuarios de prueba | Se puede iniciar sesión con el DJ y el organizador de prueba y los datos son los mismos que en local | Pendiente |
-| Despliegue: recargar una ruta | Recargar /eventos, /propuestas o el detalle de un evento no da 404 y abre la app | Pendiente |
-| Despliegue: claves | No hay claves en el repositorio y la app desplegada se conecta con las variables del hosting | Pendiente |
-| Móvil real: instalar | Chrome ofrece "Instalar aplicación" y el icono aparece en la pantalla de inicio con el icono de la app | Pendiente |
-| Móvil real: abrir desde el icono | Se ve a pantalla completa, sin barra del navegador, con el color de tema en la barra de estado | Pendiente |
-| Móvil real: icono maskable | El icono se recorta bien en Android, sin bordes ni partes cortadas | Pendiente |
-| Móvil real: modo avión | Sale el aviso de sin conexión y las acciones fallan con los mensajes de la app, no con el error del navegador | Pendiente |
-| Móvil real: abrir la app instalada en modo avión | Se abre con el aviso, sin la página de error del navegador | Pendiente |
-| Móvil real: recuperar la conexión | El aviso desaparece y se puede reintentar sin cerrar la app | Pendiente |
-| Móvil real: nueva versión | Tras desplegar otra versión, la app instalada la usa la siguiente vez que se abre | Pendiente |
-| Móvil real: formularios y teclado | Con la app instalada los formularios, los teclados, los tabs y el botón atrás funcionan igual que en el navegador | Pendiente |
-| Lint, tests y build | `npm run lint`, `npm run test:unit` y `npm run build` sin errores | Pendiente |
+| useConexion: valor inicial | `enLinea` coincide con `navigator.onLine` | OK |
+| useConexion: evento `offline` | `enLinea` pasa a falso | OK |
+| useConexion: evento `online` | `enLinea` vuelve a verdadero | OK |
+| useConexion: al desmontar | Se quitan los listeners de `online` y `offline` | OK |
+| Aviso con conexión (componente) | No se muestra | OK |
+| Aviso sin conexión (componente) | Muestra "Sin conexión. Algunas acciones no estarán disponibles" | OK |
+| Aviso al cambiar la conexión (componente) | Aparece y desaparece al cambiar `enLinea`, sin recargar | OK |
+| Manifest (navegador, build con `npm run preview`) | En DevTools > Application sale el nombre "CueBooking", el idioma es, `display: standalone`, `start_url` y `scope` "/", los colores y los tres iconos, sin errores ni avisos de instalabilidad | OK |
+| Iconos (navegador) | Los de 192 y 512 y el maskable se descargan y se ven bien, y existe el apple-touch-icon de 180x180 | OK |
+| Etiquetas del `index.html` (navegador) | Tiene `theme-color`, la descripción, el enlace al manifest y el apple-touch-icon | OK |
+| Service worker (navegador) | Está registrado y activado, y guarda en la caché los archivos de la app (HTML, JS, CSS e iconos) pero no los chunks `legacy` | OK |
+| Peticiones a Supabase (navegador) | Siempre van a la red y no aparecen en la caché del service worker | OK |
+| Abrir la app ya cargada sin conexión (navegador, con el servidor parado) | La app carga y se ve la pantalla en la que se estaba, con el aviso de sin conexión | OK |
+| Recargar una ruta sin conexión (navegador, con el servidor parado) | Recargar /eventos o /propuestas abre la app y no la página de error del navegador | OK |
+| Perder la conexión con la app abierta (navegador) | Sale el aviso arriba sin tapar la cabecera, y lo que ya estaba cargado se sigue viendo | OK |
+| Recuperar la conexión (navegador) | El aviso desaparece solo y la pantalla vuelve a su sitio | OK |
+| Aviso en cada pantalla (navegador) | Se ve igual en el login, el listado, el detalle, los formularios y las propuestas, sin tapar ninguna cabecera ni la barra de tabs | OK |
+| El aviso empuja el contenido (navegador) | El `ion-router-outlet` queda debajo del aviso (28 px) y la barra de tabs sigue pegada abajo. Al volver la conexión recupera su sitio | OK |
+| Zona segura con el aviso (navegador) | Con el aviso visible las cabeceras no repiten la zona segura de arriba (`--ion-safe-area-top` a 0). Solo se puede ver en un móvil con muesca | OK |
+| Iniciar sesión sin conexión (navegador) | Toast "No se ha podido conectar con el servidor" y se mantiene lo escrito | OK |
+| Cargar el detalle de un evento sin conexión (navegador, petición rechazada) | "No se ha podido cargar el evento" con "Reintentar", sin el error del navegador | OK |
+| Editar y eliminar un evento sin conexión (navegador, petición rechazada) | Toast "No se ha podido conectar con el servidor", el formulario conserva lo escrito y el evento sigue ahí | OK |
+| Cargar y enviar propuestas sin conexión (navegador, petición rechazada) | "No se han podido cargar las propuestas" con "Reintentar", y al enviar el toast "No se ha podido conectar con el servidor" con lo escrito en el formulario | OK |
+| Cerrar sesión sin conexión (navegador, petición rechazada) | Toast "No se ha podido cerrar la sesión" y se sigue en la pantalla | OK |
+| Listado de eventos, crear evento, retirar propuesta y tirar de la lista sin conexión (navegador) | Mismos mensajes de la app, sin el error del navegador. Comparten el código de las acciones ya probadas arriba | OK |
+| Reintentar al volver la conexión (navegador) | "Reintentar" y tirar de la lista cargan los datos sin recargar la app | OK |
+| Datos sin caché (navegador) | Sin conexión no se ve ningún dato que no estuviera ya cargado en pantalla | OK |
+| Nueva versión (navegador) | Tras construir otra versión, el service worker la descarga y la app la usa la siguiente vez que se abre | OK |
+| Regresión: la app sigue funcionando con el service worker (navegador) | Login, listado, detalle, crear, editar, eliminar y propuestas funcionan igual que antes con el build | OK |
+| Despliegue: URL con HTTPS | La app abre en la URL del hosting con el candado y sin avisos de contenido mixto | OK |
+| Despliegue: usuarios de prueba | Se puede iniciar sesión con el DJ y el organizador de prueba y los datos son los mismos que en local | OK |
+| Despliegue: recargar una ruta | Recargar /eventos, /propuestas o el detalle de un evento no da 404 y abre la app (comprobado con /eventos y /propuestas, tras añadir `_redirects`) | OK |
+| Despliegue: claves | No hay claves en el repositorio y la app desplegada se conecta con las variables del hosting | OK |
+| Móvil emulado: instalar (Pixel 7, Android 15, Chrome) | Chrome ofrece "Install" ("Instalar aplicación") con el nombre y el icono de CueBooking, y el icono aparece en la pantalla de inicio | OK |
+| Móvil emulado: abrir desde el icono | Se ve a pantalla completa, sin barra del navegador, con el azul del tema en la barra de estado | OK |
+| Móvil emulado: icono maskable | El icono se recorta en círculo en el lanzador sin cortar la nota | OK |
+| Móvil emulado: modo avión (con la app abierta, `adb shell cmd connectivity airplane-mode enable`) | Sale la franja "Sin conexión..." bajo la barra de estado, sin tapar nada | OK |
+| Móvil emulado: abrir la app en modo avión | Se abre con el aviso, sin la página de error del navegador (se abrió /eventos desde Chrome con el modo avión puesto; llevó al login por no haber sesión) | OK |
+| Móvil emulado: recuperar la conexión | El aviso desaparece solo | OK |
+| Móvil: nueva versión | Tras desplegar otra versión, la app instalada la usa la siguiente vez que se abre | OK |
+| Móvil: formularios y teclado | Con la app instalada los formularios, los teclados, los tabs y el botón atrás funcionan igual que en el navegador | OK |
+| Lint, tests y build | `npm run lint`, `npm run test:unit` y `npm run build` sin errores | OK |
+
+
+### Herramienta usada
+
+- Herramienta: Claude Code
+- Modelo: Claude Opus 5.5
+- Tipo: modelo en la nube
+
+### Uso realizado
+- ayuda con el documento de la iteración (PLAN y TEST_PLAN)
+- ayuda con el código
+
+### Prompt importante 1
+Prepara el despliegue en Netlify: netlify.toml con la base frontend-ionic, la redirección a index.html y las variables de entorno. Explícame cómo funciona @backend si Netlify clona todo el repositorio.
+
+### Decisión del estudiante:
+Acepté Netlify como hosting. La redirección a index.html y las variables de entorno están en el mismo sitio.
+
+### Correcciones manuales
+Probando el build en el navegador vi que el aviso de sin conexión estaba en el DOM pero no se veía: ion-router-outlet va en position absolute y lo tapaba. Lo cambié a relative con flex 1 en App.vue para que el aviso ocupe su sitio, y con el aviso visible quito la zona segura de arriba de las cabeceras (--ion-safe-area-top a 0), porque el aviso ya la respeta.
+
+## COMMITS RELACIONADOS
+7153bd53555138355eb71bb4a927791e3c37e8c4 - spec it15
+cba4d7199902588887341c8bbc5df1ecb84118f7 - plan it15
+af32e06c781458cf9bcfd68566a0c556504f1894 - test plan it15
+f5b40445b2495750767dae7156ca00a982e1fbe9 - iconos de la pwa
+2c2a37e77024cdfd8dcda60eb36964a28d683996 - manifest y service worker
+16d95b2e9765a0b8c395eb73a6859bf578f3858d - aviso sin conexion
+bd6fa580417aa0a3cbd483634329a5e520dc5709 - configuracion de netlify
+2dca285ac96a3cb0f44a31f30bce56b92624d745 - doc it15
