@@ -10,6 +10,10 @@ export default defineConfig({
     vue(),
     legacy(),
     VitePWA({
+      // Service worker propio (src/sw.js): precaché de la it15 y notificaciones push de la it17
+      strategies: 'injectManifest',
+      srcDir: 'src',
+      filename: 'sw.js',
       // La app nueva se descarga sola y se usa la siguiente vez que se abre
       registerType: 'autoUpdate',
       // El registro se hace a mano en main.js: en la app nativa de Capacitor no se registra
@@ -31,12 +35,10 @@ export default defineConfig({
           { src: 'maskable-icon-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
-      workbox: {
+      injectManifest: {
         // Solo los archivos de la app. Los chunks de plugin-legacy no hacen falta con service worker
         globPatterns: ['**/*.{js,css,html,png,svg,ico}'],
         globIgnores: ['**/*-legacy-*.js', '**/polyfills-legacy-*.js'],
-        // Las rutas de la app (/eventos, /propuestas...) se abren con el index.html
-        navigateFallback: 'index.html',
         // Sin runtimeCaching: las peticiones a Supabase siempre van a la red
       },
     }),
