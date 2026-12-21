@@ -1,5 +1,6 @@
 import { useIonRouter } from '@ionic/vue';
 
+import { quitarSuscripcion } from '@/composables/usePush.js';
 import { usePropuestasStore } from '@/stores/propuestas.js';
 import { useSesionStore } from '@/stores/sesion.js';
 import { mostrarError } from '@/utils/avisos.js';
@@ -11,6 +12,8 @@ export function useCerrarSesion() {
   const router = useIonRouter();
 
   return async function cerrarSesion() {
+    // Con la sesión todavía iniciada (la necesita la base de datos). Nunca lanza un error
+    await quitarSuscripcion();
     try {
       await sesion.logout();
     } catch {

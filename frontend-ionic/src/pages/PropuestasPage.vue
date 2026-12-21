@@ -16,6 +16,9 @@
         <ion-refresher-content />
       </ion-refresher>
 
+      <!-- Solo el organizador recibe avisos de propuestas. Se ve también si todavía no tiene ninguna -->
+      <avisos-push v-if="sesion.esOrganizador" />
+
       <div v-if="store.cargando" class="centro">
         <ion-spinner name="crescent" />
       </div>
@@ -75,6 +78,7 @@ import {
 import { add, logOutOutline } from 'ionicons/icons';
 import { onMounted, ref, watch } from 'vue';
 
+import AvisosPush from '@/components/AvisosPush.vue';
 import ItemPropuesta from '@/components/ItemPropuesta.vue';
 import { useCerrarSesion } from '@/composables/useCerrarSesion.js';
 import { usePropuestasStore } from '@/stores/propuestas.js';
