@@ -124,6 +124,14 @@ Como en el frontend de Vue, usa la capa de servicios de `src` (alias `@backend`)
 - URL de despliegue: https://remarkable-narwhal-a6c97e.netlify.app
 - Instalar: abrir la URL en Chrome del móvil y pulsar "Instalar aplicación" (en iOS, Compartir > Añadir a pantalla de inicio).
 
+### App Android (Capacitor)
+
+- Requisitos: JDK (el de Android Studio) y Android SDK. `JAVA_HOME` debe apuntar al JDK y `ANDROID_HOME` al SDK.
+- La carpeta `android/` no está en el repositorio. Para generarla, desde `frontend-ionic`: `npm install`, `npx cap add android` y `npm run android:preparar` (build, sincronización, permisos de ubicación e iconos).
+- Para ejecutarla en un emulador o un móvil: `npm run android:ejecutar` (o abrir `android/` en Android Studio). Si se cambia el código, repetir `npm run android:preparar`.
+- Plugin: Geolocation. El botón de ubicación junto a la ciudad del formulario de eventos rellena la ciudad con la posición del dispositivo (la ciudad se consulta a BigDataCloud con las coordenadas redondeadas a 2 decimales). En el emulador se simula con `adb emu geo fix -0.4907 38.3452` (Alicante).
+- El service worker no se registra en la app nativa.
+
 ## Frontend parcial en React
 
 Listado y borrado de eventos con React, usando la misma capa de servicios (`src/services`). Las instrucciones y las diferencias con Vue están en [frontend-react/README.md](frontend-react/README.md). Se instala y se prueba igual que el de Vue (`npm install`, `.env` a partir de `.env.example`, `npm run dev` y `npm test`, dentro de `frontend-react`).
@@ -152,6 +160,7 @@ Listado y borrado de eventos con React, usando la misma capa de servicios (`src/
 | Biblioteca de componentes | PrimeVue (tema Aura) en formularios, mensajes, etiquetas, paginación, calendarios y diálogos de confirmación |
 | Gestión de un recurso secundario | Iteración 09. Propuestas en el detalle del evento: listar, enviar y retirar, con validación y permisos |
 | Implementación parcial con otro framework | Iteración 10. React en `frontend-react/`: login, listado paginado y borrado de eventos, con la misma capa de servicios |
+| App móvil con Capacitor y un plugin del dispositivo | Iteración 16. App Android con Capacitor y el plugin Geolocation: botón de ubicación junto a la ciudad del formulario de eventos |
 
 ## Limitaciones conocidas
 
@@ -162,6 +171,7 @@ Listado y borrado de eventos con React, usando la misma capa de servicios (`src/
 - El nombre del DJ de cada propuesta solo lo ve el organizador del evento, y se pide un perfil por DJ.
 - El frontend de React solo tiene login, listado y borrado; no tiene router ni biblioteca de componentes, y la página del listado no está en la URL.
 - Las pruebas del frontend son automáticas con mocks; el único recorrido con el backend real es `npm run test:real` en `frontend-vue`.
+- La app de Capacitor es solo para Android y se ha probado en un emulador. Con el GPS apagado Android muestra su propio aviso para activar la ubicación. La ciudad la da un servicio externo (BigDataCloud), así que sin conexión el botón no puede rellenarla.
 - Los tests del backend registran usuarios nuevos: si se lanzan varias veces seguidas, Supabase puede devolver "Request rate limit reached".
 
 ## Autor

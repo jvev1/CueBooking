@@ -110,6 +110,12 @@
 - `useConexion` (`navigator.onLine` y los eventos online y offline) y `AvisoSinConexion`, la franja de aviso de App.vue. El aviso ocupa su sitio: `ion-router-outlet` pasa de `absolute` a `relative` con `flex: 1`, y con el aviso visible las cabeceras no repiten la zona segura de arriba, porque el aviso ya la respeta.
 - Despliegue: netlify.toml en la raíz (base frontend-ionic, todas las rutas al index.html) y las variables VITE_SUPABASE_* en el panel del hosting.
 
+### App Android (Capacitor)
+
+- capacitor.config.json (appId `es.ua.cuebooking`, webDir `dist`). La carpeta android/ no está en el repositorio: se genera con `npx cap add android` y `npm run android:preparar`, que hace el build, `cap sync`, añade los permisos de ubicación con scripts/android-permisos.js (el plugin no los declara) y genera los iconos desde assets/.
+- El service worker solo se registra en la web: main.js llama a `registerSW` si `Capacitor.isNativePlatform()` es falso (`injectRegister: false` en vite.config.js).
+- Ubicación: utils/ciudad.js pide la ciudad a BigDataCloud con las coordenadas redondeadas a 2 decimales, y composables/useUbicacion.js usa el plugin Geolocation. En la app nativa comprueba y pide el permiso, y pide la posición aproximada (4 s) y, si no llega, el GPS (6 s). En el navegador usa la geolocalización del navegador. El botón de FormularioEvento solo rellena la ciudad; el formulario no depende de él.
+
 ## Frontend parcial en React
 
 - Proyecto aparte en /frontend-react (React con Vite), con listado paginado y borrado de eventos, y login y logout.
