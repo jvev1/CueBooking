@@ -155,3 +155,4 @@ dd75900e59bfca6b8879ca574bc863955898c4e6 - test plan it17
 b9ae5b3108755b639cb807ac07e78bcb23f3b0f8 - avisos de propuestas y cierre de sesion
 4a40518e0900c454f51d84313e64ab60b583bb30 - ignorar claves y archivos temporales de supabase
 98980b6c0a0192428ebdede1f785687969f7c16a - docs de push en readme y arquitectura
+3fd5bfd9468732b8d6c754c3331f18c682f4e5ed - edge function notificar propuesta
