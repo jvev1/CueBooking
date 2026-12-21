@@ -105,7 +105,7 @@
 
 ### PWA
 
-- `vite-plugin-pwa` (vite.config.js) genera el manifest y un service worker con `autoUpdate`: la versión nueva se descarga sola y se usa la siguiente vez que se abre la app. Solo guarda en la caché los archivos del build (sin los chunks de `plugin-legacy`) y no tiene `runtimeCaching`, así que las peticiones a Supabase siempre van a la red. `navigateFallback` hace que las rutas de la app abran sin conexión.
+- `vite-plugin-pwa` (vite.config.js) genera el manifest y el service worker con `autoUpdate`: la versión nueva se descarga sola y se usa la siguiente vez que se abre la app. Desde la it17 el service worker es propio (`src/sw.js`, estrategia `injectManifest`): precaché de los archivos del build (sin los chunks de `plugin-legacy`), sin `runtimeCaching` (las peticiones a Supabase siempre van a la red) y una ruta de navegación al `index.html` para que las rutas de la app abran sin conexión.
 - Los iconos se generan desde public/icon.svg con `npm run generar-iconos` (pwa-assets.config.js) y están en el repositorio.
 - `useConexion` (`navigator.onLine` y los eventos online y offline) y `AvisoSinConexion`, la franja de aviso de App.vue. El aviso ocupa su sitio: `ion-router-outlet` pasa de `absolute` a `relative` con `flex: 1`, y con el aviso visible las cabeceras no repiten la zona segura de arriba, porque el aviso ya la respeta.
 - Despliegue: netlify.toml en la raíz (base frontend-ionic, todas las rutas al index.html) y las variables VITE_SUPABASE_* en el panel del hosting.
@@ -115,6 +115,14 @@
 - capacitor.config.json (appId `es.ua.cuebooking`, webDir `dist`). La carpeta android/ no está en el repositorio: se genera con `npx cap add android` y `npm run android:preparar`, que hace el build, `cap sync`, añade los permisos de ubicación con scripts/android-permisos.js (el plugin no los declara) y genera los iconos desde assets/.
 - El service worker solo se registra en la web: main.js llama a `registerSW` si `Capacitor.isNativePlatform()` es falso (`injectRegister: false` en vite.config.js).
 - Ubicación: utils/ciudad.js pide la ciudad a BigDataCloud con las coordenadas redondeadas a 2 decimales, y composables/useUbicacion.js usa el plugin Geolocation. En la app nativa comprueba y pide el permiso, y pide la posición aproximada (4 s) y, si no llega, el GPS (6 s). En el navegador usa la geolocalización del navegador. El botón de FormularioEvento solo rellena la ciudad; el formulario no depende de él.
+
+### Notificaciones push
+
+- Evento: se inserta una fila en `propuestas`. Un Database Webhook (o el trigger equivalente con `pg_net`) llama a la Edge Function `supabase/functions/notificar-propuesta`, que comprueba la cabecera `x-webhook-secret`, busca el evento, su organizador y el nombre del DJ, y envía un Web Push (clave VAPID) a las suscripciones del organizador. Si el servicio push responde 404 o 410, borra esa suscripción.
+- Tabla `push_suscripciones` (migración 20261221_04) con RLS por usuario. `guardar_suscripcion` es una función `security definer` que hace el `upsert` por `endpoint`: así una suscripción pasa al usuario que inicia sesión en el dispositivo, cosa que RLS no permite con un `upsert` normal. Servicio `src/services/suscripciones.js`.
+- `src/sw-push.js` (manejo de `push` y `notificationclick`, aparte del service worker para poder probarlo) y `composables/usePush.js` (soporte, permiso, suscribir y borrar). `AvisosPush.vue` es el interruptor de Propuestas, solo para el organizador. El permiso se pide al activarlo, no al abrir la app.
+- `useCerrarSesion` llama a `quitarSuscripcion()` antes de cerrar la sesión: borra la suscripción de la base de datos y del navegador, y no impide salir si falla.
+- Solo en la PWA: la app de Capacitor no usa push (necesitaría Firebase), y el interruptor no sale si el navegador no tiene Push API.
 
 ## Frontend parcial en React
 

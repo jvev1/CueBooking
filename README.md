@@ -132,6 +132,18 @@ Como en el frontend de Vue, usa la capa de servicios de `src` (alias `@backend`)
 - Plugin: Geolocation. El botón de ubicación junto a la ciudad del formulario de eventos rellena la ciudad con la posición del dispositivo (la ciudad se consulta a BigDataCloud con las coordenadas redondeadas a 2 decimales). En el emulador se simula con `adb emu geo fix -0.4907 38.3452` (Alicante).
 - El service worker no se registra en la app nativa.
 
+### Notificaciones push
+
+- El organizador recibe una notificación cuando un DJ envía una propuesta a uno de sus eventos, aunque no tenga la app abierta. Se activa con el interruptor "Avisos de nuevas propuestas" de la pestaña Propuestas, que pide el permiso del navegador. Al cerrar sesión se borra la suscripción del dispositivo.
+- Funciona en la PWA (Chrome en Android o escritorio), no en la app de Capacitor ni en iOS sin instalar la PWA.
+- Para desplegarlo:
+  - ejecutar `supabase/migrations/20261221_04_push_suscripciones.sql` en el SQL Editor
+  - generar un par de claves VAPID (`npx web-push generate-vapid-keys`) y guardar la privada, la pública, `VAPID_SUBJECT` y `WEBHOOK_SECRET` en un archivo con formato `.env` (`supabase/.env.secrets`, que no se sube al repositorio) y subirlos con `npx supabase secrets set --env-file supabase/.env.secrets`
+  - desplegar la función con `npx supabase functions deploy notificar-propuesta --no-verify-jwt`
+  - crear en Supabase un Database Webhook en INSERT de `propuestas` hacia `https://<proyecto>.supabase.co/functions/v1/notificar-propuesta`, con la cabecera `x-webhook-secret` con el mismo valor que `WEBHOOK_SECRET`
+  - definir `VITE_VAPID_PUBLIC_KEY` (la clave pública) en `frontend-ionic/.env.local` y en el hosting
+- Para probarlo en un emulador de Android sin HTTPS, `npm run build`, `npm run preview` y `adb reverse tcp:4173 tcp:4173`: Chrome trata `localhost` como un origen seguro.
+
 ## Frontend parcial en React
 
 Listado y borrado de eventos con React, usando la misma capa de servicios (`src/services`). Las instrucciones y las diferencias con Vue están en [frontend-react/README.md](frontend-react/README.md). Se instala y se prueba igual que el de Vue (`npm install`, `.env` a partir de `.env.example`, `npm run dev` y `npm test`, dentro de `frontend-react`).
@@ -161,6 +173,7 @@ Listado y borrado de eventos con React, usando la misma capa de servicios (`src/
 | Gestión de un recurso secundario | Iteración 09. Propuestas en el detalle del evento: listar, enviar y retirar, con validación y permisos |
 | Implementación parcial con otro framework | Iteración 10. React en `frontend-react/`: login, listado paginado y borrado de eventos, con la misma capa de servicios |
 | App móvil con Capacitor y un plugin del dispositivo | Iteración 16. App Android con Capacitor y el plugin Geolocation: botón de ubicación junto a la ciudad del formulario de eventos |
+| Notificaciones push | Iteración 17. Aviso al organizador de las propuestas nuevas con Web Push, un Database Webhook y una Edge Function de Supabase |
 
 ## Limitaciones conocidas
 
@@ -172,6 +185,7 @@ Listado y borrado de eventos con React, usando la misma capa de servicios (`src/
 - El frontend de React solo tiene login, listado y borrado; no tiene router ni biblioteca de componentes, y la página del listado no está en la URL.
 - Las pruebas del frontend son automáticas con mocks; el único recorrido con el backend real es `npm run test:real` en `frontend-vue`.
 - La app de Capacitor es solo para Android y se ha probado en un emulador. Con el GPS apagado Android muestra su propio aviso para activar la ubicación. La ciudad la da un servicio externo (BigDataCloud), así que sin conexión el botón no puede rellenarla.
+- Las notificaciones push solo funcionan en la PWA, y no se ha probado en iOS. La suscripción es de un dispositivo: si no se puede borrar al cerrar sesión (sin conexión), la Edge Function la elimina cuando el servicio push la da por caducada.
 - Los tests del backend registran usuarios nuevos: si se lanzan varias veces seguidas, Supabase puede devolver "Request rate limit reached".
 
 ## Autor
